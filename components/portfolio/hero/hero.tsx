@@ -1,10 +1,9 @@
 import { ArrowRight } from "lucide-react";
 import { MaskReveal } from "@/components/motion/mask-reveal";
-import { SectionReveal } from "@/components/motion/section-reveal/section-reveal";
 import { ButtonLink } from "@/components/ui/button";
 import { ContentfulImage } from "@/components/ui/contentful-image";
 import type { SiteSettings } from "@/types";
-import { HERO_FACT_LABELS, HERO_PROFILE_IMAGE, HERO_REVEAL_DIRECTION, HERO_SECTION_ID } from "./defines";
+import { HERO_FACT_LABELS, HERO_PROFILE_IMAGE, HERO_SECTION_ID } from "./defines";
 import type { HeroFact, HeroProps } from "./types";
 
 function isExternalHref(href: string): boolean {
@@ -81,11 +80,12 @@ export function Hero({ content, settings }: HeroProps) {
   const siteName = settings?.siteName ?? "";
 
   return (
-    <SectionReveal
+    // Not wrapped in SectionReveal: the hero is the LCP content, so it must be
+    // visible in the server HTML instead of waiting on hydration to fade in.
+    <section
       id={HERO_SECTION_ID}
-      direction={HERO_REVEAL_DIRECTION}
       className="shell hero-section"
-      labelledBy={`${HERO_SECTION_ID}-title`}
+      aria-labelledby={`${HERO_SECTION_ID}-title`}
     >
       {availabilityMessage ? (
         <p className="eyebrow section-eyebrow">
@@ -150,6 +150,6 @@ export function Hero({ content, settings }: HeroProps) {
           ) : null}
         </div>
       </div>
-    </SectionReveal>
+    </section>
   );
 }

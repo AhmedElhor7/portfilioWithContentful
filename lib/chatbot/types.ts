@@ -19,6 +19,11 @@ export interface ChatRequest {
   messages: ChatApiMessage[];
 }
 
+/** Outcome of generating an assistant reply. */
+export type ChatReplyResult =
+  | { ok: true; text: string }
+  | { ok: false; reason: "not_configured" | "busy" | "failed" };
+
 /** Successful response from `POST /api/chat`. */
 export interface ChatSuccessResponse {
   message: string;

@@ -71,15 +71,14 @@ export function MaskReveal({
       animate={controls}
     >
       {words.map((value, index) => (
-        <span
-          key={`${value}-${index}`}
-          className={cn("inline-flex overflow-hidden pb-[0.12em] align-bottom", wordClassName)}
-        >
-          <motion.span variants={word} className="inline-block will-change-transform">
-            {value}
-          </motion.span>
+        <React.Fragment key={`${value}-${index}`}>
+          <span className={cn("inline-flex overflow-hidden pb-[0.12em] align-bottom", wordClassName)}>
+            <motion.span variants={word} className="inline-block will-change-transform">
+              {value}
+            </motion.span>
+          </span>
           {index < words.length - 1 ? " " : null}
-        </span>
+        </React.Fragment>
       ))}
     </motion.span>
   );

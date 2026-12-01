@@ -79,6 +79,11 @@ export function useChatbot(): UseChatbotResult {
     } catch (caught) {
       if (controller.signal.aborted) return;
 
+      console.error(
+        "[chatbot] Grok request failed:",
+        caught instanceof Error ? caught.message : caught,
+      );
+
       setError(caught instanceof ChatRequestError ? caught.message : GENERIC_ERROR);
       setLastFailedRequest(history);
     } finally {

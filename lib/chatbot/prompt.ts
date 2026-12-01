@@ -1,11 +1,4 @@
 import { serializePortfolioKnowledge, type PortfolioKnowledge } from "./knowledge";
-import type { ChatApiMessage } from "./types";
-
-/** One turn in the Gemini REST `contents` array. */
-export interface GeminiContent {
-  role: "user" | "model";
-  parts: Array<{ text: string }>;
-}
 
 /**
  * @description Builds the fixed role and safety rules for the portfolio
@@ -40,17 +33,4 @@ export function buildSystemInstruction(knowledge: PortfolioKnowledge): string {
     "------------------",
     knowledgeText,
   ].join("\n");
-}
-
-/**
- * @description Maps the validated chat history to Gemini's `contents` format.
- * Assistant turns become `model` turns; visitor turns become `user` turns.
- * @param messages The validated conversation, oldest first.
- * @returns Gemini content entries in the same order.
- */
-export function buildGeminiContents(messages: ChatApiMessage[]): GeminiContent[] {
-  return messages.map(({ role, content }) => ({
-    role: role === "assistant" ? "model" : "user",
-    parts: [{ text: content }],
-  }));
 }

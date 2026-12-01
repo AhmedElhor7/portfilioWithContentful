@@ -2,7 +2,7 @@
 
 A single-page developer portfolio built with Next.js (App Router). All copy —
 hero, about, projects, toolkit and contact — is published through Contentful,
-and an optional Gemini-powered chat assistant answers visitor questions using
+and an optional Grok-powered chat assistant answers visitor questions using
 only that same published content.
 
 ## Stack
@@ -10,7 +10,7 @@ only that same published content.
 - [Next.js](https://nextjs.org) (App Router, Turbopack)
 - [Contentful](https://www.contentful.com) as the content source (Content
   Delivery API)
-- [Google Gemini](https://ai.google.dev) for the optional portfolio chat
+- [Groq](https://groq.com) for the optional portfolio chat
   assistant
 - [Tailwind CSS](https://tailwindcss.com) and [Motion](https://motion.dev) for
   styling and animation
@@ -40,14 +40,14 @@ project settings). Never commit real values.
 | `CONTENTFUL_SPACE_ID`        | Yes      | Contentful space to read published entries from.                         |
 | `CONTENTFUL_ACCESS_TOKEN`    | Yes      | Content Delivery API token (read-only, published entries only).         |
 | `CONTENTFUL_ENVIRONMENT`     | No       | Contentful environment id. Defaults to `master`.                        |
-| `GEMINI_API_KEY`             | No       | Enables the chat assistant. Without it, the assistant reports itself as not configured instead of erroring. |
-| `GEMINI_MODEL`               | No       | Overrides the default Gemini model used for chat replies.               |
+| `GROK_API_KEY`               | No       | Enables the chat assistant. Without it, the assistant reports itself as not configured instead of erroring. |
+| `GROK_MODEL`                 | No       | Overrides the default Groq model used for chat replies.             |
 | `NEXT_PUBLIC_SITE_URL`       | No       | Absolute deployment URL, used for canonical links, Open Graph metadata, `sitemap.xml` and `robots.txt`. Omit rather than set it to a placeholder (such as `localhost`); unset, these features simply omit the affected fields. |
-| `HTTPS_PROXY` / `HTTP_PROXY` | No       | Routes only the Gemini request through an outbound proxy, when your hosting network requires one. |
+| `HTTPS_PROXY` / `HTTP_PROXY` | No       | Routes only the Grok request through an outbound proxy, when your hosting network requires one. |
 
 The Contentful credentials are read-only against published content — the app
-never writes to Contentful. The Gemini key is only ever sent to Google's API
-from the server (see [`lib/chatbot/gemini.ts`](lib/chatbot/gemini.ts)); it is
+never writes to Contentful. The Grok key is only ever sent to Groq's API
+from the server (see [`lib/chatbot/grok.ts`](lib/chatbot/grok.ts)); it is
 never exposed to the browser.
 
 ## Scripts
@@ -99,8 +99,7 @@ configured, the sitemap returns no entries and `robots.txt` omits the
   bytes actually read from the body, not just the `Content-Length` header.
   The rate limit is a best-effort, per-instance, in-memory guard — it is not
   a global quota across all serverless instances.
-- Gemini errors are logged server-side with only the HTTP status and, when
-  available, a short error category (for example `RESOURCE_EXHAUSTED`); the
+- Grok errors are logged server-side with only the HTTP status; the
   provider's free-text error message is never logged, since it can echo part
   of the request that produced the error.
 - The assistant only ever answers from the same published Contentful content

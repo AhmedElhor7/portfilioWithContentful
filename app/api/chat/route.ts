@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { generateChatReply } from "@/lib/chatbot/gemini";
+import { generateGrokReply } from "@/lib/chatbot/grok";
 import { getPortfolioKnowledge } from "@/lib/chatbot/knowledge";
 import { getClientKey, isRateLimited } from "@/lib/chatbot/rate-limit";
 import { parseChatRequest, readJsonBodyWithLimit } from "@/lib/chatbot/request";
@@ -15,7 +15,7 @@ function errorResponse(error: string, status: number) {
 }
 
 /**
- * @description Secure server endpoint for the portfolio assistant. Gemini and
+ * @description Secure server endpoint for the portfolio assistant. Grok and
  * Contentful credentials never leave the server; the browser only sends the
  * conversation and receives the answer text.
  * @param request Incoming chat request.
@@ -64,7 +64,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const result = await generateChatReply(parsed.request.messages, knowledge);
+  const result = await generateGrokReply(parsed.request.messages, knowledge);
 
   if (!result.ok) {
     if (result.reason === "not_configured") {

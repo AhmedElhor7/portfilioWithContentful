@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { aboutSection, contactSection, heroContent, projects, siteSettings } from "@/test/fixtures";
 import { collectTechnologies } from "@/lib/portfolio";
 import { serializePortfolioKnowledge, type PortfolioKnowledge } from "./knowledge";
-import { buildGeminiContents, buildSystemInstruction } from "./prompt";
+import { buildSystemInstruction } from "./prompt";
 
 const knowledge: PortfolioKnowledge = {
   settings: siteSettings,
@@ -79,21 +79,5 @@ describe("buildSystemInstruction", () => {
     expect(instruction).toContain("PORTFOLIO KNOWLEDGE");
     expect(instruction).toContain("Northwind");
     expect(instruction).not.toContain("images.ctfassets.net");
-  });
-});
-
-describe("buildGeminiContents", () => {
-  it("maps assistant turns to model turns", () => {
-    expect(
-      buildGeminiContents([
-        { role: "user", content: "Hi" },
-        { role: "assistant", content: "Hello" },
-        { role: "user", content: "Projects?" },
-      ]),
-    ).toEqual([
-      { role: "user", parts: [{ text: "Hi" }] },
-      { role: "model", parts: [{ text: "Hello" }] },
-      { role: "user", parts: [{ text: "Projects?" }] },
-    ]);
   });
 });
