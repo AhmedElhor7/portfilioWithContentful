@@ -4,7 +4,7 @@ import * as React from "react";
 import { Welcome } from "./welcome";
 import { ChatMessageItem } from "./chat-message";
 import { TypingIndicator } from "./typing-indicator";
-import { CHATBOT_LABELS } from "./defines";
+import { useI18n } from "@/components/i18n/i18n-provider";
 import type { MessageListProps } from "./types";
 
 /**
@@ -20,6 +20,7 @@ export function MessageList({
   isSending,
   onSelectQuestion,
 }: MessageListProps) {
+  const { labels } = useI18n().dictionary.chatbot;
   const listRef = React.useRef<HTMLDivElement>(null);
   const isPinnedToBottom = React.useRef(true);
 
@@ -58,7 +59,7 @@ export function MessageList({
       onScroll={handleScroll}
       role="log"
       aria-live="polite"
-      aria-label={CHATBOT_LABELS.conversation}
+      aria-label={labels.conversation}
     >
       <div className="chatbot-messages-inner">
         {messages.length === 0 ? (

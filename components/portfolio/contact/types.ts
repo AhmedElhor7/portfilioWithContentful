@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/i18n/config";
 import type { SectionIndex } from "@/types";
 
 /**
@@ -14,4 +15,6 @@ export interface ContactProps {
   gitHubUrl: string | null;
   /** Zero-padded position among the rendered sections. */
   index: SectionIndex;
+  /** Interface locale; defaults to English. */
+  locale?: Locale;
 }

@@ -33,7 +33,7 @@
   }
 
   .project-card-featured {
-    @apply absolute top-4 left-4 z-10;
+    @apply absolute start-4 top-4 z-10;
   }
 
   .project-card-fade {
@@ -65,8 +65,9 @@
     transition: color 0.3s var(--ease-out-expo);
   }
 
+  /* Mirrored in RTL so the external-link arrow points toward the reading direction. */
   .project-card-link-icon {
-    @apply size-3.5;
+    @apply size-3.5 rtl:-scale-x-100;
     transition: transform 0.5s var(--ease-out-expo);
   }
 

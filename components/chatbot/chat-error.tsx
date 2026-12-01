@@ -1,7 +1,7 @@
 "use client";
 
 import { RotateCcw, X } from "lucide-react";
-import { CHATBOT_LABELS } from "./defines";
+import { useI18n } from "@/components/i18n/i18n-provider";
 import type { ChatErrorProps } from "./types";
 
 /**
@@ -10,6 +10,7 @@ import type { ChatErrorProps } from "./types";
  * @returns The inline error panel.
  */
 export function ChatError({ message, canRetry, onRetry, onDismiss }: ChatErrorProps) {
+  const { labels } = useI18n().dictionary.chatbot;
   return (
     <div className="chatbot-error" role="alert">
       <p className="chatbot-error-text">{message}</p>
@@ -18,7 +19,7 @@ export function ChatError({ message, canRetry, onRetry, onDismiss }: ChatErrorPr
         {canRetry ? (
           <button type="button" className="chatbot-retry" onClick={onRetry}>
             <RotateCcw className="chatbot-retry-icon" aria-hidden />
-            {CHATBOT_LABELS.retry}
+            {labels.retry}
           </button>
         ) : null}
 
@@ -26,7 +27,7 @@ export function ChatError({ message, canRetry, onRetry, onDismiss }: ChatErrorPr
           type="button"
           className="chatbot-icon-button"
           onClick={onDismiss}
-          aria-label={CHATBOT_LABELS.dismissError}
+          aria-label={labels.dismissError}
         >
           <X className="chatbot-icon" aria-hidden />
         </button>

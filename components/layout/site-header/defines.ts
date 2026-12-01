@@ -1,11 +1,12 @@
 /**
- * Primary navigation. The hash targets stay on the single exported page, so they
- * keep working in a static export without client-side routing.
+ * Primary navigation. The hash targets stay on the single page, and each href
+ * is prefixed with the active locale at render time. Labels come from the
+ * `header.nav` dictionary entry with the same key.
  */
 export const SITE_NAV_ITEMS = [
-  { href: "/", label: "Home" },
-  { href: "/#work", label: "Work" },
-  { href: "/#contact", label: "Contact" },
+  { key: "home", href: "/" },
+  { key: "work", href: "/#work" },
+  { key: "contact", href: "/#contact" },
 ] as const;
 
 /** Scroll distance, in pixels, before the header gains its border and blur. */

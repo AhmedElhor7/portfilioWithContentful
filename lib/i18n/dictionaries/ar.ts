@@ -1,0 +1,151 @@
+import type { Dictionary } from "./en";
+
+/** Arabic interface copy. Technology and product names stay in their original form. */
+export const ar: Dictionary = {
+  layout: {
+    skipToContent: "انتقل إلى المحتوى",
+    opensInNewTab: "(يفتح في علامة تبويب جديدة)",
+  },
+  metadata: {
+    fallbackSiteName: "معرض الأعمال",
+    keyword: "معرض أعمال",
+    fallbackRole: "مطور واجهات أمامية",
+  },
+  header: {
+    home: "الرئيسية",
+    homeWithName: "{name} — الرئيسية",
+    primaryNav: "التنقل الرئيسي",
+    mobileNav: "تنقل الجوال",
+    openMenu: "فتح القائمة",
+    closeMenu: "إغلاق القائمة",
+    nav: {
+      home: "الرئيسية",
+      work: "الأعمال",
+      contact: "تواصل",
+    },
+  },
+  languageSwitcher: {
+    switchTo: "تغيير اللغة إلى {language}",
+  },
+  themeToggle: {
+    toLight: "التبديل إلى المظهر الفاتح",
+    toDark: "التبديل إلى المظهر الداكن",
+  },
+  footer: {
+    statementLead: "لنصنع شيئًا",
+    statementEmphasis: "يستحق القراءة",
+    statementTrailing: ".",
+    cta: "ابدأ محادثة",
+    socialHeading: "تجدني أيضًا على",
+    social: {
+      gitHub: "GitHub",
+      linkedIn: "LinkedIn",
+      email: "البريد الإلكتروني",
+    },
+    credit: "صُمم باستخدام Next.js و motion",
+  },
+  hero: {
+    facts: {
+      role: "الدور",
+      location: "المقر",
+      status: "الحالة",
+    },
+    fallback: {
+      headline: "مطور برمجيات متخصص في تطوير الواجهات الأمامية",
+      primaryButton: "أعمال مختارة",
+      secondaryButton: "تواصل معي",
+    },
+  },
+  about: {
+    label: "نبذة",
+  },
+  projects: {
+    label: "الأعمال",
+    title: "أعمال مختارة",
+    featured: "مميز",
+    demo: "عرض مباشر",
+    repository: "المستودع",
+    linkLabel: "{label}: {project} (يفتح في علامة تبويب جديدة)",
+  },
+  toolkit: {
+    label: "الأدوات",
+    title: "ما أعتمد عليه",
+  },
+  contact: {
+    label: "تواصل",
+    gitHub: "حساب GitHub",
+    emailLabel: "راسلني على {email}",
+    fallbackHeading: "لنتحدث.",
+  },
+  notFound: {
+    label: "غير موجودة",
+    titleLead: "هذه الصفحة",
+    titleEmphasis: "غير متاحة",
+    titleTrailing: ".",
+    description: "ربما تغيّر العنوان، أو لم تُنشر هذه الصفحة من الأساس.",
+    back: "العودة إلى الرئيسية",
+    contact: "تواصل معي",
+  },
+  chatbot: {
+    labels: {
+      open: "فتح محادثة معرض الأعمال",
+      close: "إغلاق محادثة معرض الأعمال",
+      title: "مساعد معرض الأعمال",
+      subtitle: "ذكاء اصطناعي · محتوى معرض الأعمال المنشور",
+      subtitleWithOwner: "اسأل عن {owner}",
+      dialog: "مساعد معرض الأعمال",
+      dialogWithOwner: "مساعد معرض أعمال {owner}",
+      inputLabel: "الرسالة",
+      inputPlaceholder: "اسألني عن أي شيء هنا.",
+      send: "إرسال الرسالة",
+      startVoice: "بدء الإدخال الصوتي",
+      stopVoice: "إيقاف الإدخال الصوتي",
+      retry: "إعادة المحاولة",
+      reset: "بدء محادثة جديدة",
+      dismissError: "إخفاء الخطأ",
+      conversation: "المحادثة",
+      userMessage: "أنت",
+      assistantMessage: "مساعد معرض الأعمال",
+    },
+    copy: {
+      welcomeTitle: "مرحبًا — يمكنني مساعدتك في استكشاف {owner}.",
+      welcomeOwnerFallback: "معرض الأعمال هذا",
+      welcomeText:
+        "اسأل عن المشاريع أو التقنيات أو الخلفية المهنية أو بيانات التواصل أو مدى التوفر. أجيب فقط من محتوى معرض الأعمال المنشور.",
+      suggestionsHeading: "جرّب أن تسأل",
+      launcherHint: "اسأل معرض أعمالي",
+      typing: "مساعد معرض الأعمال يكتب…",
+      composerHint: "Enter للإرسال · Shift + Enter لسطر جديد",
+      listeningHint: "جارٍ الاستماع… اضغط على الميكروفون مرة أخرى للإيقاف",
+      voiceDenied: "تم حظر الوصول إلى الميكروفون. اسمح به في المتصفح لاستخدام الإدخال الصوتي.",
+      voiceNoMic: "لم يتم العثور على ميكروفون. وصّل ميكروفونًا أو اكتب سؤالك.",
+      voiceNetwork:
+        "تعذّر على هذا المتصفح الوصول إلى خدمة التعرف على الكلام. جرّب Chrome أو Edge أو Safari مع اتصال بالإنترنت، أو اكتب سؤالك.",
+      voiceError: "لم يعمل الإدخال الصوتي. حاول مرة أخرى أو اكتب سؤالك.",
+      opensInNewTab: " (يفتح في علامة تبويب جديدة)",
+      genericError: "تعذّر على المساعد الرد الآن. يرجى المحاولة مرة أخرى.",
+    },
+    suggestions: {
+      ownerFallback: "صاحب معرض الأعمال",
+      questions: [
+        "من هو {owner}؟",
+        "ما المشاريع الموجودة في معرض الأعمال؟",
+        "ما التقنيات المستخدمة؟",
+        "كيف يمكنني التواصل؟",
+        "هل {owner} متاح لفرص عمل؟",
+      ],
+    },
+    errors: {
+      rateLimited: "رسائل كثيرة جدًا. يرجى الانتظار قليلًا ثم المحاولة مرة أخرى.",
+      tooLarge: "الطلب كبير جدًا.",
+      badRequest: "تعذّر فهم الطلب.",
+      emptyMessage: "يرجى كتابة رسالة.",
+      conversationTooLong: "هذه المحادثة طويلة جدًا. ابدأ محادثة جديدة وحاول مرة أخرى.",
+      messageTooLong: "يجب ألا تتجاوز الرسالة {max} حرف.",
+      contentUnavailable: "محتوى معرض الأعمال غير متاح مؤقتًا. يرجى المحاولة لاحقًا.",
+      notConfigured: "لم يتم إعداد مساعد معرض الأعمال بعد.",
+      busy: "المساعد مشغول الآن. يرجى المحاولة بعد قليل.",
+      failed: "تعذّر على المساعد الرد الآن. يرجى المحاولة مرة أخرى.",
+    },
+  },
+};

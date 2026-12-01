@@ -1,20 +1,15 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import {
-  FOOTER_CONTACT_HREF,
-  FOOTER_CREDIT,
-  FOOTER_CTA_LABEL,
-  FOOTER_SOCIAL_HEADING,
-  FOOTER_SOCIAL_LABELS,
-  FOOTER_STATEMENT,
-} from "./defines";
+import { DEFAULT_LOCALE, localizeHref } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { FOOTER_CONTACT_HREF } from "./defines";
 import type { FooterSocial, SiteFooterProps } from "./types";
 
 /**
  * @description Site footer: closing statement, in-page contact link, the social
  * links that are configured, and the copyright line.
- * @param props Site name and optional contact details.
+ * @param props Site name, optional contact details and the interface locale.
  * @returns The footer landmark.
  */
 export function SiteFooter({
@@ -22,18 +17,21 @@ export function SiteFooter({
   contactEmail = "",
   gitHubUrl = null,
   linkedInUrl = null,
+  locale = DEFAULT_LOCALE,
 }: SiteFooterProps) {
+  const dictionary = getDictionary(locale);
+  const copy = dictionary.footer;
   const year = new Date().getFullYear();
 
   const candidates: Array<FooterSocial | null> = [
     gitHubUrl
-      ? { label: FOOTER_SOCIAL_LABELS.gitHub, href: gitHubUrl, external: true }
+      ? { label: copy.social.gitHub, href: gitHubUrl, external: true }
       : null,
     linkedInUrl
-      ? { label: FOOTER_SOCIAL_LABELS.linkedIn, href: linkedInUrl, external: true }
+      ? { label: copy.social.linkedIn, href: linkedInUrl, external: true }
       : null,
     contactEmail
-      ? { label: FOOTER_SOCIAL_LABELS.email, href: `mailto:${contactEmail}`, external: false }
+      ? { label: copy.social.email, href: `mailto:${contactEmail}`, external: false }
       : null,
   ];
 
@@ -45,22 +43,22 @@ export function SiteFooter({
         <div className="grid gap-10 sm:grid-cols-[1.5fr_1fr]">
           <div>
             <p className="font-serif max-w-sm text-[1.75rem] leading-[1.15] tracking-[-0.025em] text-balance">
-              {FOOTER_STATEMENT.lead}{" "}
-              <span className="wonky text-accent italic">{FOOTER_STATEMENT.emphasis}</span>
-              {FOOTER_STATEMENT.trailing}
+              {copy.statementLead}{" "}
+              <span className="wonky text-accent italic">{copy.statementEmphasis}</span>
+              {copy.statementTrailing}
             </p>
             <Link
-              href={FOOTER_CONTACT_HREF}
+              href={localizeHref(FOOTER_CONTACT_HREF, locale)}
               className="link-underline text-ink mt-5 inline-flex items-center gap-1.5 font-mono text-[0.75rem] tracking-[0.12em] uppercase"
             >
-              {FOOTER_CTA_LABEL}
-              <ArrowUpRight aria-hidden className="size-3.5" />
+              {copy.cta}
+              <ArrowUpRight aria-hidden className="size-3.5 rtl:-scale-x-100" />
             </Link>
           </div>
 
           {socials.length > 0 ? (
             <div>
-              <p className="eyebrow">{FOOTER_SOCIAL_HEADING}</p>
+              <p className="eyebrow">{copy.socialHeading}</p>
               <ul className="mt-4 space-y-2.5">
                 {socials.map((social) => (
                   <li key={social.label}>
@@ -72,7 +70,7 @@ export function SiteFooter({
                     >
                       {social.label}
                       {social.external ? (
-                        <span className="sr-only"> (opens in a new tab)</span>
+                        <span className="sr-only"> {dictionary.layout.opensInNewTab}</span>
                       ) : null}
                     </a>
                   </li>
@@ -88,7 +86,7 @@ export function SiteFooter({
           <p>
             &copy; {year} {siteName}
           </p>
-          <p>{FOOTER_CREDIT}</p>
+          <p>{copy.credit}</p>
         </div>
       </div>
     </footer>

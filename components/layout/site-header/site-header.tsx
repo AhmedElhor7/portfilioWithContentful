@@ -5,11 +5,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { Code, Menu, X } from "lucide-react";
+import { useI18n } from "@/components/i18n/i18n-provider";
+import { LanguageSwitcher } from "@/components/layout/language-switcher/language-switcher";
 import { ThemeToggle } from "@/components/layout/theme-toggle/theme-toggle";
+import { formatMessage, localizeHref, stripLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 import { HEADER_SCROLL_THRESHOLD, MOBILE_NAV_ID, SITE_NAV_ITEMS } from "./defines";
 import type { SiteHeaderProps } from "./types";
 
+/**
+ * @description Compares a locale-free pathname with a locale-free nav href.
+ * @param pathname Current pathname without the locale prefix.
+ * @param href Nav href from `SITE_NAV_ITEMS`.
+ * @returns Whether the item represents the current page.
+ */
 function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
   if (href.startsWith("/#")) return false;
@@ -17,21 +26,30 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 /**
- * @description Sticky site header with the primary navigation, theme toggle and a
- * mobile menu. The collapsed menu is inert so keyboard users cannot tab into it.
+ * @description Sticky site header with the primary navigation, language
+ * switcher, theme toggle and a mobile menu. The collapsed menu is inert so keyboard users cannot tab into it.
  * @param props Site name from Contentful and whether a Work section is published.
  * @returns The header landmark.
  */
 export function SiteHeader({ siteName = "", hasWork = true }: SiteHeaderProps) {
-  const pathname = usePathname() ?? "";
+  const { locale, dir, dictionary } = useI18n();
+  const copy = dictionary.header;
+  const pathname = stripLocale(usePathname() ?? "/");
   const reducedMotion = useReducedMotion();
+  // The mobile links slide in from the inline start, which is the right in RTL.
+  const menuOffset = dir === "rtl" ? 12 : -12;
   const [scrolled, setScrolled] = React.useState(false);
   const [menuOpen, setMenuOpen] = React.useState(false);
   const toggleRef = React.useRef<HTMLButtonElement>(null);
   const { scrollY } = useScroll();
   const navItems = React.useMemo(
-    () => SITE_NAV_ITEMS.filter((item) => hasWork || item.href !== "/#work"),
-    [hasWork],
+    () =>
+      SITE_NAV_ITEMS.filter((item) => hasWork || item.key !== "work").map((item) => ({
+        ...item,
+        label: copy.nav[item.key],
+        localizedHref: localizeHref(item.href, locale),
+      })),
+    [copy, hasWork, locale],
   );
 
   useMotionValueEvent(scrollY, "change", (value) => {
@@ -62,8 +80,8 @@ export function SiteHeader({ siteName = "", hasWork = true }: SiteHeaderProps) {
     >
       <div className="shell flex h-16 items-center justify-between gap-6">
         <Link
-          href="/"
-          aria-label={siteName ? `${siteName} — home` : "Home"}
+          href={localizeHref("/", locale)}
+          aria-label={siteName ? formatMessage(copy.homeWithName, { name: siteName }) : copy.home}
           className="group flex items-center gap-2 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
         >
           <span className="font-serif text-[1.05rem] leading-none font-semibold tracking-[-0.02em]">
@@ -75,14 +93,14 @@ export function SiteHeader({ siteName = "", hasWork = true }: SiteHeaderProps) {
           />
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-1 md:flex" aria-label={copy.primaryNav}>
           {navItems.map((item) => {
             const active = isActive(pathname, item.href);
 
             return (
               <Link
-                key={item.href}
-                href={item.href}
+                key={item.key}
+                href={item.localizedHref}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "relative rounded-full px-3.5 py-2 font-mono text-[0.75rem] tracking-[0.1em] uppercase transition-colors duration-300",
@@ -104,6 +122,7 @@ export function SiteHeader({ siteName = "", hasWork = true }: SiteHeaderProps) {
         </nav>
 
         <div className="flex items-center gap-2">
+          <LanguageSwitcher />
           <ThemeToggle />
           <button
             ref={toggleRef}
@@ -111,7 +130,7 @@ export function SiteHeader({ siteName = "", hasWork = true }: SiteHeaderProps) {
             onClick={() => setMenuOpen((open) => !open)}
             aria-expanded={menuOpen}
             aria-controls={MOBILE_NAV_ID}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-label={menuOpen ? copy.closeMenu : copy.openMenu}
             className={cn(
               "border-border text-ink hover:border-border-strong grid size-9 place-items-center rounded-full border",
               "transition-colors duration-300 outline-none md:hidden",
@@ -132,16 +151,16 @@ export function SiteHeader({ siteName = "", hasWork = true }: SiteHeaderProps) {
         aria-hidden={!menuOpen}
         className="overflow-hidden md:hidden"
       >
-        <nav className="shell flex flex-col gap-1 py-4" aria-label="Mobile">
+        <nav className="shell flex flex-col gap-1 py-4" aria-label={copy.mobileNav}>
           {navItems.map((item, index) => (
             <motion.div
-              key={item.href}
-              initial={reducedMotion ? false : { opacity: 0, x: -12 }}
-              animate={{ opacity: menuOpen ? 1 : 0, x: menuOpen ? 0 : -12 }}
+              key={item.key}
+              initial={reducedMotion ? false : { opacity: 0, x: menuOffset }}
+              animate={{ opacity: menuOpen ? 1 : 0, x: menuOpen ? 0 : menuOffset }}
               transition={{ duration: 0.35, delay: menuOpen ? index * 0.05 : 0 }}
             >
               <Link
-                href={item.href}
+                href={item.localizedHref}
                 onClick={() => setMenuOpen(false)}
                 aria-current={isActive(pathname, item.href) ? "page" : undefined}
                 className={cn(

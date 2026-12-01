@@ -1,23 +1,28 @@
 import { cn } from "@/lib/utils";
 import { SectionReveal } from "@/components/motion/section-reveal/section-reveal";
 import { SectionHeading } from "@/components/portfolio/section-heading/section-heading";
-import {
-  PROJECTS_LABEL,
-  PROJECTS_REVEAL_DIRECTION,
-  PROJECTS_SECTION_ID,
-  PROJECTS_TITLE,
-} from "./defines";
+import { DEFAULT_LOCALE } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { PROJECTS_REVEAL_DIRECTION, PROJECTS_SECTION_ID } from "./defines";
 import { ProjectCard } from "./project-card";
 import type { ProjectsProps } from "./types";
 
 /**
  * @description Selected work section. Renders nothing when the space has no
  * published projects.
- * @param props Published projects, section index and optional top spacing.
+ * @param props Published projects, section index, optional top spacing and the
+ * interface locale.
  * @returns The revealed projects grid.
  */
-export function Projects({ projects, index, topSpacing = false }: ProjectsProps) {
+export function Projects({
+  projects,
+  index,
+  topSpacing = false,
+  locale = DEFAULT_LOCALE,
+}: ProjectsProps) {
   if (projects.length === 0) return null;
+
+  const copy = getDictionary(locale).projects;
 
   return (
     <SectionReveal
@@ -31,15 +36,15 @@ export function Projects({ projects, index, topSpacing = false }: ProjectsProps)
     >
       <SectionHeading
         index={index}
-        label={PROJECTS_LABEL}
-        title={PROJECTS_TITLE}
+        label={copy.label}
+        title={copy.title}
         titleId={`${PROJECTS_SECTION_ID}-title`}
       />
 
       <ul className="projects-grid">
         {projects.map((project) => (
           <li key={project.id}>
-            <ProjectCard project={project} />
+            <ProjectCard project={project} locale={locale} />
           </li>
         ))}
       </ul>

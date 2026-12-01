@@ -1,25 +1,24 @@
 import { ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ContentfulImage } from "@/components/ui/contentful-image";
+import { DEFAULT_LOCALE, formatMessage } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { cn } from "@/lib/utils";
-import {
-  PROJECT_CARD_FEATURED_LABEL,
-  PROJECT_CARD_IMAGE,
-  PROJECT_CARD_LINK_LABELS,
-} from "./defines";
+import { PROJECT_CARD_IMAGE } from "./defines";
 import type { ProjectCardProps, ProjectLink } from "./types";
 
 /**
  * @description Renders one published project: cover (or a typographic fallback),
  * summary, technologies and the links that actually exist in Contentful.
- * @param props The project to render and optional wrapper classes.
+ * @param props The project to render, optional wrapper classes and the interface locale.
  * @returns A project card article.
  */
-export function ProjectCard({ project, className }: ProjectCardProps) {
+export function ProjectCard({ project, className, locale = DEFAULT_LOCALE }: ProjectCardProps) {
+  const copy = getDictionary(locale).projects;
   const candidates: Array<ProjectLink | null> = [
-    project.demoUrl ? { label: PROJECT_CARD_LINK_LABELS.demo, href: project.demoUrl } : null,
+    project.demoUrl ? { label: copy.demo, href: project.demoUrl } : null,
     project.repositoryUrl
-      ? { label: PROJECT_CARD_LINK_LABELS.repository, href: project.repositoryUrl }
+      ? { label: copy.repository, href: project.repositoryUrl }
       : null,
   ];
 
@@ -48,7 +47,7 @@ export function ProjectCard({ project, className }: ProjectCardProps) {
         {project.featured ? (
           <span className="project-card-featured">
             <Badge variant="solid" size="sm">
-              {PROJECT_CARD_FEATURED_LABEL}
+              {copy.featured}
             </Badge>
           </span>
         ) : null}
@@ -83,7 +82,7 @@ export function ProjectCard({ project, className }: ProjectCardProps) {
                 href={link.href}
                 target="_blank"
                 rel="noreferrer noopener"
-                aria-label={`${link.label}: ${project.name} (opens in a new tab)`}
+                aria-label={formatMessage(copy.linkLabel, { label: link.label, project: project.name })}
                 className="project-card-link"
               >
                 {link.label}

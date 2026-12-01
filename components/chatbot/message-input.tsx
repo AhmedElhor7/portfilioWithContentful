@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { Mic, Send, Square } from "lucide-react";
-import { CHATBOT_COPY, CHATBOT_LABELS } from "./defines";
+import { useI18n } from "@/components/i18n/i18n-provider";
+import { LOCALE_SETTINGS } from "@/lib/i18n/config";
 import type { MessageInputProps } from "./types";
 
 /** Minimal Web Speech API shape; these types are not in TypeScript's DOM lib. */
@@ -33,14 +34,6 @@ function getSpeechRecognition(): SpeechRecognitionConstructor | null {
 
 const subscribeToNothing = () => () => {};
 
-/** Friendly copy for the SpeechRecognition error codes visitors can act on. */
-const VOICE_ERRORS: Record<string, string> = {
-  "not-allowed": CHATBOT_COPY.voiceDenied,
-  "service-not-allowed": CHATBOT_COPY.voiceDenied,
-  "audio-capture": CHATBOT_COPY.voiceNoMic,
-  network: CHATBOT_COPY.voiceNetwork,
-};
-
 /**
  * @description Composer with Enter-to-send and Shift+Enter for a new line. The
  * textarea grows up to a small cap so long questions stay readable. When the
@@ -50,6 +43,15 @@ const VOICE_ERRORS: Record<string, string> = {
  * @returns The message form.
  */
 export function MessageInput({ isSending, maxLength, onSend }: MessageInputProps) {
+  const { locale, dictionary } = useI18n();
+  const { labels, copy } = dictionary.chatbot;
+  /** Friendly copy for the SpeechRecognition error codes visitors can act on. */
+  const voiceErrors: Record<string, string> = {
+    "not-allowed": copy.voiceDenied,
+    "service-not-allowed": copy.voiceDenied,
+    "audio-capture": copy.voiceNoMic,
+    network: copy.voiceNetwork,
+  };
   const [message, setMessage] = React.useState("");
   // Server snapshot is false so server and client markup match on hydration.
   const voiceSupported = React.useSyncExternalStore(
@@ -87,7 +89,7 @@ export function MessageInput({ isSending, maxLength, onSend }: MessageInputProps
     const recognition = new SpeechRecognition();
     const baseText = message.trim();
 
-    recognition.lang = navigator.language || "en-US";
+    recognition.lang = LOCALE_SETTINGS[locale].speechLang;
     recognition.continuous = false;
     recognition.interimResults = true;
 
@@ -102,7 +104,7 @@ export function MessageInput({ isSending, maxLength, onSend }: MessageInputProps
     recognition.onerror = (event) => {
       if (event.error === "aborted" || event.error === "no-speech") return;
 
-      setVoiceError(VOICE_ERRORS[event.error] ?? CHATBOT_COPY.voiceError);
+      setVoiceError(voiceErrors[event.error] ?? copy.voiceError);
     };
 
     recognition.onend = () => {
@@ -118,7 +120,7 @@ export function MessageInput({ isSending, maxLength, onSend }: MessageInputProps
       recognitionRef.current = recognition;
       setIsListening(true);
     } catch {
-      setVoiceError(CHATBOT_COPY.voiceError);
+      setVoiceError(copy.voiceError);
     }
   };
 
@@ -143,13 +145,13 @@ export function MessageInput({ isSending, maxLength, onSend }: MessageInputProps
     submit();
   };
 
-  const hint = voiceError ?? (isListening ? CHATBOT_COPY.listeningHint : CHATBOT_COPY.composerHint);
+  const hint = voiceError ?? (isListening ? copy.listeningHint : copy.composerHint);
 
   return (
     <div className="chatbot-composer">
       <form className="chatbot-composer-form" onSubmit={handleSubmit}>
         <label className="sr-only" htmlFor="chatbot-message">
-          {CHATBOT_LABELS.inputLabel}
+          {labels.inputLabel}
         </label>
 
         <textarea
@@ -161,7 +163,7 @@ export function MessageInput({ isSending, maxLength, onSend }: MessageInputProps
           maxLength={maxLength}
           onChange={(event) => setMessage(event.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={CHATBOT_LABELS.inputPlaceholder}
+          placeholder={labels.inputPlaceholder}
           className="chatbot-textarea"
           autoFocus
         />
@@ -170,7 +172,7 @@ export function MessageInput({ isSending, maxLength, onSend }: MessageInputProps
           <button
             type="button"
             className="chatbot-mic"
-            aria-label={isListening ? CHATBOT_LABELS.stopVoice : CHATBOT_LABELS.startVoice}
+            aria-label={isListening ? labels.stopVoice : labels.startVoice}
             aria-pressed={isListening}
             disabled={isSending}
             onClick={isListening ? stopListening : startListening}
@@ -186,7 +188,7 @@ export function MessageInput({ isSending, maxLength, onSend }: MessageInputProps
         <button
           type="submit"
           className="chatbot-send"
-          aria-label={CHATBOT_LABELS.send}
+          aria-label={labels.send}
           disabled={!canSend}
         >
           <Send className="chatbot-send-icon" aria-hidden />

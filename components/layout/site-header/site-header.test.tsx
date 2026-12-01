@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { I18nProvider } from "@/components/i18n/i18n-provider";
+import { ar } from "@/lib/i18n/dictionaries/ar";
 import { SiteHeader } from "./site-header";
 
 const siteName = "Example Studio";
@@ -87,5 +89,28 @@ describe("SiteHeader", () => {
       "Home",
       "Contact",
     ]);
+  });
+
+  it("offers Arabic from the English header", () => {
+    render(<SiteHeader siteName={siteName} />);
+
+    const switcher = screen.getByRole("link", { name: "Switch language to العربية" });
+
+    expect(switcher).toHaveAttribute("href", "/ar");
+    expect(switcher).toHaveAttribute("hreflang", "ar");
+    expect(within(switcher).getByText("العربية")).toHaveAttribute("lang", "ar");
+  });
+
+  it("localizes the navigation and offers English from the Arabic header", () => {
+    render(
+      <I18nProvider locale="ar" dictionary={ar}>
+        <SiteHeader siteName={siteName} />
+      </I18nProvider>,
+    );
+
+    const nav = screen.getByRole("navigation", { name: ar.header.primaryNav });
+
+    expect(within(nav).getByRole("link", { name: ar.header.nav.work })).toHaveAttribute("href", "/ar#work");
+    expect(screen.getByRole("link", { name: "تغيير اللغة إلى English" })).toHaveAttribute("href", "/");
   });
 });

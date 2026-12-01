@@ -1,5 +1,5 @@
 import { Sparkles } from "lucide-react";
-import { CHATBOT_COPY } from "./defines";
+import { useI18n } from "@/components/i18n/i18n-provider";
 
 /**
  * @description Assistant typing feedback. The visible dots are decorative; the
@@ -7,6 +7,7 @@ import { CHATBOT_COPY } from "./defines";
  * @returns The typing indicator row.
  */
 export function TypingIndicator() {
+  const { copy } = useI18n().dictionary.chatbot;
   return (
     <div className="chatbot-message" role="status">
       <span className="chatbot-avatar" aria-hidden>
@@ -19,7 +20,7 @@ export function TypingIndicator() {
         <span className="chatbot-typing-dot" />
       </div>
 
-      <span className="sr-only">{CHATBOT_COPY.typing}</span>
+      <span className="sr-only">{copy.typing}</span>
     </div>
   );
 }

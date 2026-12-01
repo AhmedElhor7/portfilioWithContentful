@@ -2,8 +2,10 @@ import { ArrowRight } from "lucide-react";
 import { MaskReveal } from "@/components/motion/mask-reveal";
 import { ButtonLink } from "@/components/ui/button";
 import { ContentfulImage } from "@/components/ui/contentful-image";
+import { DEFAULT_LOCALE } from "@/lib/i18n/config";
+import { getDictionary, type Dictionary } from "@/lib/i18n/get-dictionary";
 import type { SiteSettings } from "@/types";
-import { HERO_FACT_LABELS, HERO_PROFILE_IMAGE, HERO_SECTION_ID } from "./defines";
+import { HERO_PROFILE_IMAGE, HERO_SECTION_ID } from "./defines";
 import type { HeroFact, HeroProps } from "./types";
 
 function isExternalHref(href: string): boolean {
@@ -30,7 +32,7 @@ function HeroAction({
   const content = (
     <>
       {label}
-      {withArrow ? <ArrowRight className="size-3.5" /> : null}
+      {withArrow ? <ArrowRight className="size-3.5 rtl:-scale-x-100" /> : null}
     </>
   );
 
@@ -53,16 +55,17 @@ function HeroAction({
  * @description Builds the fact list from published settings, dropping values the
  * CMS does not provide instead of inventing replacements.
  * @param settings The site settings entry, if available.
+ * @param labels Localized fact labels.
  * @returns Label/value pairs ready to render.
  */
-function buildFacts(settings: SiteSettings | null): HeroFact[] {
+function buildFacts(settings: SiteSettings | null, labels: Dictionary["hero"]["facts"]): HeroFact[] {
   const isAvailable = settings?.isAvailable === true;
 
   return [
-    { label: HERO_FACT_LABELS.role, value: settings?.professionalTitle ?? "" },
-    { label: HERO_FACT_LABELS.location, value: settings?.location ?? "" },
+    { label: labels.role, value: settings?.professionalTitle ?? "" },
+    { label: labels.location, value: settings?.location ?? "" },
     {
-      label: HERO_FACT_LABELS.status,
+      label: labels.status,
       value: isAvailable ? (settings?.availabilityMessage ?? "") : "",
     },
   ].filter((fact) => fact.value.length > 0);
@@ -71,11 +74,11 @@ function buildFacts(settings: SiteSettings | null): HeroFact[] {
 /**
  * @description Opening section: availability, headline, introduction, calls to
  * action, portrait and the role/location/status facts.
- * @param props Hero copy and site settings.
+ * @param props Hero copy, site settings and the interface locale.
  * @returns The hero section.
  */
-export function Hero({ content, settings }: HeroProps) {
-  const facts = buildFacts(settings);
+export function Hero({ content, settings, locale = DEFAULT_LOCALE }: HeroProps) {
+  const facts = buildFacts(settings, getDictionary(locale).hero.facts);
   const availabilityMessage = settings?.isAvailable ? settings.availabilityMessage : "";
   const siteName = settings?.siteName ?? "";
 

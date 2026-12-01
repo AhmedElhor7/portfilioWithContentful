@@ -1,5 +1,6 @@
 import { Sparkles } from "lucide-react";
-import { CHATBOT_COPY, getSuggestedQuestions } from "./defines";
+import { useI18n } from "@/components/i18n/i18n-provider";
+import { formatMessage } from "@/lib/i18n/config";
 import type { WelcomeProps } from "./types";
 
 /**
@@ -9,7 +10,9 @@ import type { WelcomeProps } from "./types";
  * @returns The welcome panel.
  */
 export function Welcome({ ownerName, onSelectQuestion }: WelcomeProps) {
-  const questions = getSuggestedQuestions(ownerName);
+  const { copy, suggestions } = useI18n().dictionary.chatbot;
+  const owner = ownerName || suggestions.ownerFallback;
+  const questions = suggestions.questions.map((question) => formatMessage(question, { owner }));
 
   return (
     <div className="chatbot-welcome">
@@ -17,12 +20,12 @@ export function Welcome({ ownerName, onSelectQuestion }: WelcomeProps) {
         <Sparkles className="chatbot-welcome-icon" />
       </span>
 
-      <h2 className="chatbot-welcome-title">{CHATBOT_COPY.welcomeTitle(ownerName)}</h2>
+      <h2 className="chatbot-welcome-title">{formatMessage(copy.welcomeTitle, { owner: ownerName || copy.welcomeOwnerFallback })}</h2>
 
-      <p className="chatbot-welcome-text">{CHATBOT_COPY.welcomeText}</p>
+      <p className="chatbot-welcome-text">{copy.welcomeText}</p>
 
       <div className="chatbot-suggestions">
-        <p className="eyebrow">{CHATBOT_COPY.suggestionsHeading}</p>
+        <p className="eyebrow">{copy.suggestionsHeading}</p>
 
         <ul className="chatbot-suggestions-list">
           {questions.map((question) => (

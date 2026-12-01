@@ -14,6 +14,7 @@ import type {
   ResolvedHero,
   SiteSettings,
 } from "@/lib/contentful/types";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
 import { collectTechnologies } from "@/lib/portfolio";
 
 /** The published portfolio data that the assistant is allowed to use. */
@@ -31,22 +32,23 @@ export interface PortfolioKnowledge {
  * @description Reads every published portfolio section in parallel. Image
  * metadata and entry ids are intentionally excluded: they add no answer value
  * and would only grow the prompt.
+ * @param locale Interface locale the content is read in.
  * @returns The normalized portfolio knowledge.
  */
-async function loadPortfolioKnowledge(): Promise<PortfolioKnowledge> {
+async function loadPortfolioKnowledge(locale: Locale = DEFAULT_LOCALE): Promise<PortfolioKnowledge> {
   const [settings, hero, about, contact, projects] = await Promise.all([
-    getSiteSettings(),
-    getHeroSection(),
-    getAboutSection(),
-    getContactSection(),
-    getProjects(),
+    getSiteSettings(locale),
+    getHeroSection(locale),
+    getAboutSection(locale),
+    getContactSection(locale),
+    getProjects(locale),
   ]);
 
   return {
     settings,
-    hero: resolveHero(hero),
+    hero: resolveHero(hero, locale),
     about,
-    contactHeading: resolveContactHeading(contact),
+    contactHeading: resolveContactHeading(contact, locale),
     contactMessage: contact?.message ?? "",
     projects,
     technologies: collectTechnologies(projects),
@@ -56,7 +58,8 @@ async function loadPortfolioKnowledge(): Promise<PortfolioKnowledge> {
 /**
  * @description Portfolio knowledge shared across chat requests. The cache is
  * revalidated every five minutes so new published Contentful entries reach the
- * assistant without querying Contentful on every message.
+ * assistant without querying Contentful on every message. Each locale is
+ * cached separately because the arguments are part of the cache key.
  */
 export const getPortfolioKnowledge = unstable_cache(
   loadPortfolioKnowledge,

@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import Home from "@/app/page";
+import Home from "@/app/[lang]/page";
 import {
   getAboutSection,
   getContactSection,
@@ -29,6 +29,15 @@ vi.mock("@/lib/contentful/portfolio", async (importOriginal) => {
   };
 });
 
+/**
+ * @description Renders the homepage route for a locale.
+ * @param lang The `[lang]` route parameter.
+ * @returns The rendered page element.
+ */
+function renderHome(lang = "en") {
+  return Home({ params: Promise.resolve({ lang }), searchParams: Promise.resolve({}) });
+}
+
 describe("Homepage composition", () => {
   beforeEach(() => {
     vi.mocked(getSiteSettings).mockResolvedValue(siteSettings);
@@ -48,7 +57,7 @@ describe("Homepage composition", () => {
   });
 
   it("renders every section in order with sequential numbers", async () => {
-    const { container } = render(await Home());
+    const { container } = render(await renderHome());
 
     expect(container.querySelector("#top")).not.toBeNull();
     expect(container.querySelector("#about")).not.toBeNull();
@@ -64,7 +73,7 @@ describe("Homepage composition", () => {
   });
 
   it("does not render or link to the retired journal", async () => {
-    const { container } = render(await Home());
+    const { container } = render(await renderHome());
 
     expect(container.querySelector('a[href="/posts"]')).toBeNull();
     expect(screen.queryByText(/journal/i)).toBeNull();
@@ -74,7 +83,7 @@ describe("Homepage composition", () => {
     vi.mocked(getAboutSection).mockResolvedValue(null);
     vi.mocked(getProjects).mockResolvedValue([]);
 
-    const { container } = render(await Home());
+    const { container } = render(await renderHome());
 
     expect(container.querySelector("#about")).toBeNull();
     expect(container.querySelector("#work")).toBeNull();
@@ -90,7 +99,7 @@ describe("Homepage composition", () => {
       description: "",
     });
 
-    const { container } = render(await Home());
+    const { container } = render(await renderHome());
 
     expect(container.querySelector("#about")).toBeNull();
   });
@@ -100,12 +109,27 @@ describe("Homepage composition", () => {
     vi.mocked(getContactSection).mockResolvedValue(null);
     vi.mocked(getHeroSection).mockResolvedValue(null);
 
-    render(await Home());
+    render(await renderHome());
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "Software Developer specializing in Front-End Development",
     );
     expect(screen.getByRole("heading", { level: 2, name: "Let’s talk." })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Email/ })).not.toBeInTheDocument();
+  });
+
+  it("requests Arabic content and renders Arabic interface copy for the ar route", async () => {
+    vi.mocked(getContactSection).mockResolvedValue(null);
+    vi.mocked(getHeroSection).mockResolvedValue(null);
+
+    render(await renderHome("ar"));
+
+    expect(getSiteSettings).toHaveBeenCalledWith("ar");
+    expect(getProjects).toHaveBeenCalledWith("ar");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "مطور برمجيات متخصص في تطوير الواجهات الأمامية",
+    );
+    expect(screen.getByRole("heading", { level: 2, name: "أعمال مختارة" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "لنتحدث." })).toBeInTheDocument();
   });
 });

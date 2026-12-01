@@ -25,7 +25,9 @@ const useIsomorphicLayoutEffect =
  * @description Splits a string into words and reveals each one from behind an
  * overflow mask. Intended for display headings, so pass plain text only. The
  * server markup stays readable; the hidden state is only applied on the client
- * right before the animation starts.
+ * right before the animation starts. The words are separate inline blocks,
+ * which bidi reordering treats as units, so the wrapper takes its direction
+ * from the text itself: English copy keeps its word order on Arabic pages.
  * @param props Text, styling hooks and timing overrides.
  * @returns The masked heading content.
  */
@@ -65,6 +67,7 @@ export function MaskReveal({
 
   return (
     <motion.span
+      dir="auto"
       className={cn("inline", className)}
       variants={container}
       initial={false}

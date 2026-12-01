@@ -246,3 +246,40 @@
     scroll-behavior: auto;
   }
 }
+
+/*
+ * Arabic typography. The Latin-only display faces have no Arabic glyphs,
+ * letter-spacing breaks the joins between Arabic letters, the tight display
+ * line-heights clip its taller ascenders and descenders, and Arabic has no
+ * italic form. Unlayered so these win over the layered utilities.
+ */
+:lang(ar) {
+  font-family: var(--font-arabic), system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+:lang(ar) .hero-title {
+  line-height: 1.15;
+}
+
+:lang(ar) :is(.section-heading-title, .contact-heading, .text-display) {
+  line-height: 1.25;
+}
+
+:lang(ar) .italic {
+  font-style: normal;
+}
+
+/*
+ * Text blocks take their direction from their own content, so CMS copy that
+ * has no Arabic translation yet keeps its punctuation and alignment on Arabic
+ * pages. Arabic text resolves to right-to-left as usual.
+ */
+[dir="rtl"] :is(p, h1, h2, h3, h4, li, dd) {
+  unicode-bidi: plaintext;
+}
+
+/* Grow the hover underline from the inline start in right-to-left text. */
+[dir="rtl"] .link-underline {
+  background-position: 100% 100%;
+}

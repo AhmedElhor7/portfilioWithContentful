@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/i18n/config";
 import type { AboutSection, SectionIndex } from "@/types";
 
 /**
@@ -8,4 +9,6 @@ export interface AboutProps {
   section: AboutSection;
   /** Zero-padded position among the rendered sections. */
   index: SectionIndex;
+  /** Interface locale; defaults to English. */
+  locale?: Locale;
 }

@@ -1,4 +1,9 @@
+import { formatMessage } from "@/lib/i18n/config";
+import { en, type Dictionary } from "@/lib/i18n/dictionaries/en";
 import type { ChatApiMessage, ChatRequest } from "./types";
+
+/** Visitor-safe error messages for one locale. */
+export type ChatErrorMessages = Dictionary["chatbot"]["errors"];
 
 /** Limits that keep the request small and predictable. */
 export const CHAT_LIMITS = {
@@ -20,21 +25,25 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * `user` and `assistant` roles are accepted, so a visitor cannot inject a
  * system message. The conversation must end with a user question.
  * @param value Parsed JSON from the request body.
+ * @param errors Error messages in the visitor's language; English by default.
  * @returns The normalized request or a visitor-safe error message.
  */
-export function parseChatRequest(value: unknown): ChatRequestParseResult {
+export function parseChatRequest(
+  value: unknown,
+  errors: ChatErrorMessages = en.chatbot.errors,
+): ChatRequestParseResult {
   if (!isRecord(value) || !Array.isArray(value.messages)) {
-    return { ok: false, error: "The request could not be understood." };
+    return { ok: false, error: errors.badRequest };
   }
 
   if (value.messages.length === 0) {
-    return { ok: false, error: "Please enter a message." };
+    return { ok: false, error: errors.emptyMessage };
   }
 
   if (value.messages.length > CHAT_LIMITS.maxMessages) {
     return {
       ok: false,
-      error: "This conversation is too long. Start a new chat and try again.",
+      error: errors.conversationTooLong,
     };
   }
 
@@ -43,23 +52,25 @@ export function parseChatRequest(value: unknown): ChatRequestParseResult {
 
   for (const item of value.messages) {
     if (!isRecord(item)) {
-      return { ok: false, error: "The request could not be understood." };
+      return { ok: false, error: errors.badRequest };
     }
 
     if (item.role !== "user" && item.role !== "assistant") {
-      return { ok: false, error: "The request could not be understood." };
+      return { ok: false, error: errors.badRequest };
     }
 
     const content = typeof item.content === "string" ? item.content.trim() : "";
 
     if (!content) {
-      return { ok: false, error: "Please enter a message." };
+      return { ok: false, error: errors.emptyMessage };
     }
 
     if (content.length > CHAT_LIMITS.maxMessageLength) {
       return {
         ok: false,
-        error: `Messages must be ${CHAT_LIMITS.maxMessageLength.toLocaleString("en-US")} characters or fewer.`,
+        error: formatMessage(errors.messageTooLong, {
+          max: CHAT_LIMITS.maxMessageLength.toLocaleString("en-US"),
+        }),
       };
     }
 
@@ -68,7 +79,7 @@ export function parseChatRequest(value: unknown): ChatRequestParseResult {
     if (totalLength > CHAT_LIMITS.maxTotalLength) {
       return {
         ok: false,
-        error: "This conversation is too long. Start a new chat and try again.",
+        error: errors.conversationTooLong,
       };
     }
 
@@ -76,7 +87,7 @@ export function parseChatRequest(value: unknown): ChatRequestParseResult {
   }
 
   if (messages[messages.length - 1]?.role !== "user") {
-    return { ok: false, error: "The request could not be understood." };
+    return { ok: false, error: errors.badRequest };
   }
 
   return { ok: true, request: { messages } };

@@ -2,22 +2,27 @@ import { ArrowUpRight } from "lucide-react";
 import { Parallax } from "@/components/motion/parallax";
 import { SectionReveal } from "@/components/motion/section-reveal/section-reveal";
 import { ButtonLink } from "@/components/ui/button";
-import {
-  CONTACT_GITHUB_LABEL,
-  CONTACT_LABEL,
-  CONTACT_PARALLAX_DISTANCE,
-  CONTACT_REVEAL_DIRECTION,
-  CONTACT_SECTION_ID,
-} from "./defines";
+import { DEFAULT_LOCALE, formatMessage } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { CONTACT_PARALLAX_DISTANCE, CONTACT_REVEAL_DIRECTION, CONTACT_SECTION_ID } from "./defines";
 import type { ContactProps } from "./types";
 
 /**
  * @description Closing section with the contact heading, message and the
  * actions that are actually configured (email and/or GitHub).
- * @param props Resolved heading, contact details and section index.
+ * @param props Resolved heading, contact details, section index and the interface locale.
  * @returns The revealed contact section.
  */
-export function Contact({ heading, message, email, gitHubUrl, index }: ContactProps) {
+export function Contact({
+  heading,
+  message,
+  email,
+  gitHubUrl,
+  index,
+  locale = DEFAULT_LOCALE,
+}: ContactProps) {
+  const copy = getDictionary(locale).contact;
+
   return (
     <SectionReveal
       id={CONTACT_SECTION_ID}
@@ -29,7 +34,7 @@ export function Contact({ heading, message, email, gitHubUrl, index }: ContactPr
         <p className="eyebrow section-eyebrow">
           <span className="text-accent">{index}</span>
           <span aria-hidden className="eyebrow-rule" />
-          {CONTACT_LABEL}
+          {copy.label}
         </p>
 
         <h2 id={`${CONTACT_SECTION_ID}-title`} className="contact-heading">
@@ -44,15 +49,15 @@ export function Contact({ heading, message, email, gitHubUrl, index }: ContactPr
               <ButtonLink
                 href={`mailto:${email}`}
                 size="lg"
-                aria-label={`Email ${email}`}
+                aria-label={formatMessage(copy.emailLabel, { email })}
               >
                 {email}
               </ButtonLink>
             ) : null}
             {gitHubUrl ? (
               <ButtonLink href={gitHubUrl} external size="lg" variant="outline">
-                {CONTACT_GITHUB_LABEL}
-                <ArrowUpRight className="size-3.5" />
+                {copy.gitHub}
+                <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
               </ButtonLink>
             ) : null}
           </div>

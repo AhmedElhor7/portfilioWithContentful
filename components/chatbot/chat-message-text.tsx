@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { tokenizeMessage } from "@/lib/chatbot/format";
-import { CHATBOT_COPY } from "./defines";
+import { useI18n } from "@/components/i18n/i18n-provider";
 
 /**
  * @description Renders assistant text without HTML. Lines keep their breaks and
@@ -11,6 +11,7 @@ import { CHATBOT_COPY } from "./defines";
  * @returns Text with safe clickable links.
  */
 export function ChatMessageText({ content }: { content: string }) {
+  const { copy } = useI18n().dictionary.chatbot;
   const segments = tokenizeMessage(content);
 
   return (
@@ -26,7 +27,7 @@ export function ChatMessageText({ content }: { content: string }) {
               className="chatbot-link"
             >
               {segment.text}
-              <span className="sr-only">{CHATBOT_COPY.opensInNewTab}</span>
+              <span className="sr-only">{copy.opensInNewTab}</span>
             </a>
           );
         }

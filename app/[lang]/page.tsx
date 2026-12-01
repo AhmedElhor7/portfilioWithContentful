@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { About } from "@/components/portfolio/about/about";
 import { Contact } from "@/components/portfolio/contact/contact";
 import { Hero } from "@/components/portfolio/hero/hero";
@@ -13,7 +14,14 @@ import {
   resolveContactHeading,
   resolveHero,
 } from "@/lib/contentful/portfolio";
-import { buildSectionOrder, collectTechnologies, getSectionIndex, hasAboutContent, hasPublishedWork } from "@/lib/portfolio";
+import { hasLocale } from "@/lib/i18n/config";
+import {
+  buildSectionOrder,
+  collectTechnologies,
+  getSectionIndex,
+  hasAboutContent,
+  hasPublishedWork,
+} from "@/lib/portfolio";
 
 /**
  * Time-based ISR for the homepage (and the shared root layout): once the
@@ -30,19 +38,24 @@ export const revalidate = 300;
  * @description Composes the homepage from the published Contentful entries.
  * Requests run in parallel and are memoized per render, so the settings entry is
  * read once even though the layout also uses it.
+ * @param props The `[lang]` route parameters.
  * @returns The portfolio sections in page order.
  */
-export default async function Home() {
+export default async function Home({ params }: PageProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+  const locale = lang;
+
   const [settings, hero, about, contact, projects] = await Promise.all([
-    getSiteSettings(),
-    getHeroSection(),
-    getAboutSection(),
-    getContactSection(),
-    getProjects(),
+    getSiteSettings(locale),
+    getHeroSection(locale),
+    getAboutSection(locale),
+    getContactSection(locale),
+    getProjects(locale),
   ]);
 
-  const heroContent = resolveHero(hero);
-  const contactHeading = resolveContactHeading(contact);
+  const heroContent = resolveHero(hero, locale);
+  const contactHeading = resolveContactHeading(contact, locale);
   const technologies = collectTechnologies(projects);
   const hasWork = hasPublishedWork(projects);
   const hasAbout = hasAboutContent(about);
@@ -62,22 +75,33 @@ export default async function Home() {
 
   return (
     <>
-      <Hero content={heroContent} settings={settings} />
+      <Hero content={heroContent} settings={settings} locale={locale} />
 
       <Separator />
 
-      {about && hasAbout ? <About section={about} index={getSectionIndex(sections, "about")} /> : null}
+      {about && hasAbout ? (
+        <About
+          section={about}
+          index={getSectionIndex(sections, "about")}
+          locale={locale}
+        />
+      ) : null}
 
       {hasWork ? (
         <Projects
           projects={projects}
           index={getSectionIndex(sections, "work")}
           topSpacing={!hasAbout}
+          locale={locale}
         />
       ) : null}
 
       {technologies.length > 0 ? (
-        <Toolkit technologies={technologies} index={getSectionIndex(sections, "toolkit")} />
+        <Toolkit
+          technologies={technologies}
+          index={getSectionIndex(sections, "toolkit")}
+          locale={locale}
+        />
       ) : null}
 
       <Contact
@@ -86,6 +110,7 @@ export default async function Home() {
         email={settings?.contactEmail ?? ""}
         gitHubUrl={settings?.gitHubUrl ?? null}
         index={getSectionIndex(sections, "contact")}
+        locale={locale}
       />
     </>
   );

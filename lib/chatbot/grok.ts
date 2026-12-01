@@ -1,4 +1,5 @@
 import { ProxyAgent } from "undici";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
 import type { PortfolioKnowledge } from "./knowledge";
 import { buildSystemInstruction } from "./prompt";
 import type { ChatApiMessage, ChatReplyResult } from "./types";
@@ -26,11 +27,13 @@ type GrokResponse = {
  * is sent in the Authorization header and never logged.
  * @param messages The validated conversation.
  * @param knowledge The published portfolio knowledge.
+ * @param locale Interface locale the answer must be written in.
  * @returns The generated answer or a safe failure reason.
  */
 export async function generateGrokReply(
   messages: ChatApiMessage[],
   knowledge: PortfolioKnowledge,
+  locale: Locale = DEFAULT_LOCALE,
 ): Promise<ChatReplyResult> {
   const apiKey = process.env.GROK_API_KEY?.trim();
 
@@ -50,7 +53,7 @@ export async function generateGrokReply(
       body: JSON.stringify({
         model: process.env.GROK_MODEL?.trim() || DEFAULT_GROK_MODEL,
         messages: [
-          { role: "system", content: buildSystemInstruction(knowledge) },
+          { role: "system", content: buildSystemInstruction(knowledge, locale) },
           ...messages.map(({ role, content }) => ({ role, content })),
         ],
         temperature: 0.35,

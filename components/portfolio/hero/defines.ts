@@ -1,13 +1,6 @@
 /** Anchor id for the opening section. */
 export const HERO_SECTION_ID = "top";
 
-/** Labels for the facts list, which pairs CMS values with their meaning. */
-export const HERO_FACT_LABELS = {
-  role: "Role",
-  location: "Based in",
-  status: "Status",
-} as const;
-
 /** Contentful Image API options for the portrait. Below the `lg` breakpoint it
  * spans the column up to 28rem; from `lg` it fills the hero's right column
  * (about 25rem at the widest shell). */
