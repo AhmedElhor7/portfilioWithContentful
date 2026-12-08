@@ -5,12 +5,20 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/components/i18n/i18n-provider";
-import { readTheme, serverTheme, subscribeToTheme, writeTheme } from "@/components/layout/theme-store";
+import {
+  readTheme,
+  serverTheme,
+  subscribeToSystemTheme,
+  subscribeToTheme,
+  syncTheme,
+  writeTheme,
+} from "@/components/layout/theme-store";
 import type { ThemeToggleProps } from "./types";
 
 /**
- * @description Toggles between the light and dark tokens and persists the choice.
- * The accessible name states the action, and the icon swap is skipped when the
+ * @description Toggles between the light and dark tokens. The theme follows the
+ * device by default; a toggle choice lasts for the visit, including across
+ * language switches, until the device setting changes. The accessible name states the action, and the icon swap is skipped when the
  * visitor prefers reduced motion.
  * @param props Optional extra classes.
  * @returns The theme toggle button.
@@ -18,8 +26,16 @@ import type { ThemeToggleProps } from "./types";
 export function ThemeToggle({ className }: ThemeToggleProps) {
   const theme = React.useSyncExternalStore(subscribeToTheme, readTheme, serverTheme);
   const reducedMotion = useReducedMotion();
-  const labels = useI18n().dictionary.themeToggle;
+  const { locale, dictionary } = useI18n();
+  const labels = dictionary.themeToggle;
   const isDark = theme === "dark";
+
+  // Before paint, so switching language never flashes the other theme.
+  React.useLayoutEffect(() => {
+    syncTheme();
+  }, [locale]);
+
+  React.useEffect(() => subscribeToSystemTheme(), []);
 
   return (
     <button
