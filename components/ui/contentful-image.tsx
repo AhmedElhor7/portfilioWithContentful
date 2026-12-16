@@ -3,7 +3,10 @@ import { cn } from "@/lib/utils";
 
 type Fit = "fill" | "thumb" | "scale" | "pad";
 
-type ContentfulImageProps = Omit<React.ComponentProps<"img">, "src" | "width" | "height"> & {
+type ContentfulImageProps = Omit<
+  React.ComponentProps<"img">,
+  "src" | "width" | "height"
+> & {
   src: string;
   width?: number;
   height?: number;
@@ -16,7 +19,9 @@ type ContentfulImageProps = Omit<React.ComponentProps<"img">, "src" | "width" | 
 };
 
 function isContentfulAsset(src: string): boolean {
-  return src.includes("images.ctfassets.net") || src.includes("assets.ctfassets.net");
+  return (
+    src.includes("images.ctfassets.net") || src.includes("assets.ctfassets.net")
+  );
 }
 
 function buildUrl({
@@ -82,7 +87,14 @@ function ContentfulImage({
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={buildUrl({ src, renderedWidth: renderedWidth ?? width, quality, format, fit, focalPoint })}
+      src={buildUrl({
+        src,
+        renderedWidth: renderedWidth ?? width,
+        quality,
+        format,
+        fit,
+        focalPoint,
+      })}
       srcSet={srcSet}
       sizes={sizes ?? (srcSet ? "100vw" : undefined)}
       width={width}

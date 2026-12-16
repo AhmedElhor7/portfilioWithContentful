@@ -1,6 +1,17 @@
 @layer components {
   .contact-section {
-    @apply border-border bg-card scroll-mt-24 border-t;
+    @apply glass border-border relative scroll-mt-24 overflow-hidden border-t;
+  }
+
+  /* Soft neon horizon behind the closing call to action. */
+  .contact-section::before {
+    content: "";
+    @apply pointer-events-none absolute inset-x-0 -bottom-1/2 h-full;
+    background: radial-gradient(
+      ellipse 60% 50% at 50% 100%,
+      color-mix(in oklch, var(--accent-2) 30%, transparent),
+      transparent 70%
+    );
   }
 
   .contact-inner {
@@ -8,7 +19,7 @@
   }
 
   .contact-heading {
-    @apply text-display text-ink mt-6 max-w-[18ch];
+    @apply text-display text-gradient mt-6 max-w-[18ch];
   }
 
   .contact-message {

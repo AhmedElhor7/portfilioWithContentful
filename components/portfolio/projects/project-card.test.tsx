@@ -15,7 +15,10 @@ describe("ProjectCard", () => {
     });
 
     expect(demo).toHaveAttribute("href", "https://northwind.example.com");
-    expect(repository).toHaveAttribute("href", "https://github.com/example/northwind");
+    expect(repository).toHaveAttribute(
+      "href",
+      "https://github.com/example/northwind",
+    );
     expect(demo).toHaveAttribute("target", "_blank");
     expect(demo).toHaveAttribute("rel", "noreferrer noopener");
   });
@@ -37,10 +40,9 @@ describe("ProjectCard", () => {
   it("gives the cover image a sizes hint matching the grid layout", () => {
     render(<ProjectCard project={projects[0]} />);
 
-    expect(screen.getByRole("img", { name: "Northwind documentation homepage" })).toHaveAttribute(
-      "sizes",
-      "(min-width: 1024px) 33vw, 100vw",
-    );
+    expect(
+      screen.getByRole("img", { name: "Northwind documentation homepage" }),
+    ).toHaveAttribute("sizes", "(min-width: 1024px) 33vw, 100vw");
   });
 
   it("falls back to a decorative initial when there is no cover image", () => {

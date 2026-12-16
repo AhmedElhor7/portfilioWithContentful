@@ -4,7 +4,14 @@
   }
 
   .hero-availability-dot {
-    @apply bg-accent size-1.5 rounded-full;
+    @apply bg-accent relative size-1.5 rounded-full;
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .hero-availability-dot::after {
+    content: "";
+    @apply bg-accent absolute inset-0 rounded-full;
+    animation: pulse-ring 2s var(--ease-out-expo) infinite;
   }
 
   .hero-title {
@@ -23,12 +30,24 @@
     @apply mt-8;
   }
 
+  /* Gradient ring and glow around the portrait. */
+  .hero-portrait-frame {
+    @apply relative mb-6 w-full max-w-md rounded-[var(--radius-xl)] p-px lg:max-w-none;
+    background-image: linear-gradient(
+      140deg,
+      var(--accent),
+      transparent 45%,
+      var(--accent-2)
+    );
+    box-shadow: var(--shadow-glow-lg);
+  }
+
   .hero-portrait {
-    @apply border-border mb-6 aspect-square w-full max-w-md rounded-[var(--radius-lg)] border object-cover lg:max-w-none;
+    @apply aspect-square w-full rounded-[calc(var(--radius-xl)-1px)] object-cover;
   }
 
   .hero-facts {
-    @apply border-border divide-border divide-y border-y;
+    @apply glass border-border divide-border divide-y rounded-[var(--radius-lg)] border px-5;
   }
 
   .hero-fact {
@@ -40,6 +59,41 @@
   }
 
   .hero-fact-value {
-    @apply font-serif text-[1.05rem] tracking-[-0.01em];
+    @apply font-display text-[1.05rem] tracking-[-0.01em];
+  }
+
+  /* Intro, actions and facts rise in after the headline starts; the portrait is the LCP, so it never waits. */
+  .hero-intro,
+  .hero-actions,
+  .hero-facts {
+    animation: hero-rise 0.8s var(--ease-out-expo) both;
+  }
+
+  .hero-intro {
+    animation-delay: 0.35s;
+  }
+
+  .hero-actions {
+    animation-delay: 0.5s;
+  }
+
+  .hero-facts {
+    animation-delay: 0.6s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-availability-dot::after,
+    .hero-intro,
+    .hero-actions,
+    .hero-facts {
+      animation: none;
+    }
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
   }
 }

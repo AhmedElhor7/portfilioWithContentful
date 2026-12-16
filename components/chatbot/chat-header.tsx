@@ -1,7 +1,8 @@
 "use client";
 
 import { Plus, Sparkles, X } from "lucide-react";
-import { CHATBOT_LABELS } from "./defines";
+import { useI18n } from "@/components/i18n/i18n-provider";
+import { formatMessage } from "@/lib/i18n/config";
 import type { ChatHeaderProps } from "./types";
 
 /**
@@ -11,6 +12,7 @@ import type { ChatHeaderProps } from "./types";
  * @returns The chat header.
  */
 export function ChatHeader({ ownerName, hasMessages, onClose, onReset }: ChatHeaderProps) {
+  const { labels } = useI18n().dictionary.chatbot;
   return (
     <header className="chatbot-header">
       <div className="chatbot-identity">
@@ -19,10 +21,12 @@ export function ChatHeader({ ownerName, hasMessages, onClose, onReset }: ChatHea
         </span>
 
         <div className="chatbot-identity-text">
-          <p className="chatbot-title">{CHATBOT_LABELS.title}</p>
+          <p className="chatbot-title">{labels.title}</p>
           <p className="chatbot-subtitle">
             <span className="chatbot-status-dot" aria-hidden />
-            {CHATBOT_LABELS.subtitle(ownerName)}
+            {ownerName
+              ? formatMessage(labels.subtitleWithOwner, { owner: ownerName })
+              : labels.subtitle}
           </p>
         </div>
       </div>
@@ -33,7 +37,7 @@ export function ChatHeader({ ownerName, hasMessages, onClose, onReset }: ChatHea
             type="button"
             className="chatbot-icon-button"
             onClick={onReset}
-            aria-label={CHATBOT_LABELS.reset}
+            aria-label={labels.reset}
           >
             <Plus className="chatbot-icon" aria-hidden />
           </button>
@@ -43,7 +47,7 @@ export function ChatHeader({ ownerName, hasMessages, onClose, onReset }: ChatHea
           type="button"
           className="chatbot-icon-button"
           onClick={onClose}
-          aria-label={CHATBOT_LABELS.close}
+          aria-label={labels.close}
         >
           <X className="chatbot-icon" aria-hidden />
         </button>

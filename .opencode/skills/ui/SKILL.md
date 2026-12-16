@@ -39,7 +39,7 @@ needed, add it to the `cva` definition so every caller benefits.
   muted, destructive actions rare.
 - Loading, empty, error, and success states are part of the component, not an
   afterthought. Show a stable placeholder to avoid layout shift.
-- Prefer borders and background shifts over heavy shadows.
+- Prefer borders, `glass` surfaces, and subtle `shadow-glow` on hover/focus over heavy shadows.
 - Rounded corners follow `--radius-sm` through `--radius-2xl`.
 
 ## Composition

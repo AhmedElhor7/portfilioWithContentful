@@ -24,13 +24,72 @@
     @apply flex items-center gap-3;
   }
 
-  /* Thin rule that separates the section index from its label. */
+  /* Thin neon rule that separates the section index from its label. */
   .eyebrow-rule {
-    @apply bg-border-strong h-px w-6;
+    @apply h-px w-8;
+    background-image: var(--gradient-neon);
+  }
+
+  /*
+   * Cursor-following glow. `Spotlight` (components/motion/spotlight.tsx) sets
+   * `--mx` / `--my`; without a pointer the glow simply never shows.
+   */
+  .spotlight {
+    @apply relative;
+  }
+
+  .spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      28rem circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in oklch, var(--accent) 16%, transparent),
+      transparent 70%
+    );
+    transition: opacity 0.4s var(--ease-out-expo);
+  }
+
+  .spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    padding: 1px;
+    background: radial-gradient(
+      14rem circle at var(--mx, 50%) var(--my, 50%),
+      var(--accent),
+      transparent 70%
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    -webkit-mask-composite: xor;
+    transition: opacity 0.4s var(--ease-out-expo);
+  }
+
+  .spotlight[data-spotlight-active="true"]::before,
+  .spotlight[data-spotlight-active="true"]::after {
+    opacity: 1;
   }
 
   /* Rows of primary/secondary actions. */
   .action-row {
     @apply flex flex-wrap items-center gap-3;
   }
+}
+
+/* Frosted translucent surface. A utility so component styles can `@apply` it. */
+@utility glass {
+  background-color: var(--glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
 }

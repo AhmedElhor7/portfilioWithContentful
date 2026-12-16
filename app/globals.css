@@ -10,6 +10,7 @@
 @import "../components/portfolio/toolkit/styles.css";
 @import "../components/portfolio/contact/styles.css";
 @import "../components/chatbot/styles.css";
+@import "../components/effects/styles.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -21,6 +22,7 @@
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
   --color-accent-soft: var(--accent-soft);
   --color-accent-foreground: var(--accent-foreground);
   --color-card: var(--card);
@@ -40,7 +42,7 @@
   --color-ring: var(--ring);
 
   --font-sans: var(--font-inter);
-  --font-serif: var(--font-fraunces);
+  --font-display: var(--font-space-grotesk);
   --font-mono: var(--font-jetbrains-mono);
 
   --text-hero: clamp(2.75rem, 1.1rem + 7.2vw, 8rem);
@@ -61,25 +63,31 @@
   --radius-xl: calc(var(--radius) * 1.5);
   --radius-2xl: calc(var(--radius) * 2);
 
-  --shadow-lift: 0 1px 2px -0.5px oklch(0.2 0.01 60 / 0.06),
-    0 12px 28px -12px oklch(0.2 0.01 60 / 0.14);
-  --shadow-lift-lg: 0 2px 4px -1px oklch(0.2 0.01 60 / 0.07),
-    0 28px 56px -20px oklch(0.2 0.01 60 / 0.22);
+  --shadow-lift: 0 1px 2px -0.5px oklch(0.1 0.02 265 / 0.08),
+    0 12px 28px -12px oklch(0.2 0.05 265 / 0.2);
+  --shadow-lift-lg: 0 2px 4px -1px oklch(0.1 0.02 265 / 0.1),
+    0 28px 56px -20px oklch(0.2 0.05 265 / 0.3);
+  --shadow-glow: 0 0 0 1px color-mix(in oklch, var(--accent) 35%, transparent),
+    0 8px 32px -8px color-mix(in oklch, var(--accent) 45%, transparent);
+  --shadow-glow-lg: 0 0 0 1px color-mix(in oklch, var(--accent) 45%, transparent),
+    0 24px 64px -16px color-mix(in oklch, var(--accent-2) 55%, transparent);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 :root {
-  --paper: oklch(0.9846 0.0055 84);
+  --paper: oklch(0.982 0.006 250);
   --paper-raised: oklch(1 0 0);
   --background: var(--paper);
-  --ink: oklch(0.205 0.0085 55);
+  --ink: oklch(0.2 0.03 265);
   --foreground: var(--ink);
-  --ink-soft: oklch(0.505 0.011 60);
+  --ink-soft: oklch(0.47 0.03 265);
 
-  --accent: oklch(0.545 0.121 42);
-  --accent-soft: oklch(0.938 0.024 62);
-  --accent-foreground: oklch(0.99 0.008 80);
+  --accent: oklch(0.52 0.13 225);
+  --accent-2: oklch(0.5 0.23 295);
+  --accent-soft: oklch(0.94 0.03 230);
+  --accent-foreground: oklch(0.99 0.005 250);
 
   --card: var(--paper-raised);
   --card-foreground: var(--ink);
@@ -88,32 +96,37 @@
 
   --primary: var(--ink);
   --primary-foreground: var(--paper);
-  --secondary: oklch(0.959 0.006 84);
+  --secondary: oklch(0.955 0.01 255);
   --secondary-foreground: var(--ink);
-  --muted: oklch(0.959 0.006 84);
+  --muted: oklch(0.955 0.01 255);
   --muted-foreground: var(--ink-soft);
 
   --destructive: oklch(0.577 0.208 27);
-  --border: oklch(0.205 0.0085 55 / 0.13);
-  --border-strong: oklch(0.205 0.0085 55 / 0.28);
-  --input: oklch(0.205 0.0085 55 / 0.18);
+  --border: oklch(0.2 0.03 265 / 0.12);
+  --border-strong: oklch(0.2 0.03 265 / 0.28);
+  --input: oklch(0.2 0.03 265 / 0.18);
   --ring: var(--accent);
 
-  --radius: 0.5rem;
-  --grain-opacity: 0.032;
+  --radius: 0.75rem;
+  --grain-opacity: 0.02;
+  --gradient-neon: linear-gradient(110deg, var(--accent), var(--accent-2) 60%, var(--accent));
+  --glass: oklch(1 0 0 / 0.7);
+  --aurora-opacity: 0.35;
+  --grid-line: oklch(0.2 0.03 265 / 0.06);
 }
 
 .dark {
-  --paper: oklch(0.183 0.0085 55);
-  --paper-raised: oklch(0.221 0.0095 55);
+  --paper: oklch(0.145 0.025 268);
+  --paper-raised: oklch(0.185 0.03 270);
   --background: var(--paper);
-  --ink: oklch(0.949 0.006 84);
+  --ink: oklch(0.96 0.01 250);
   --foreground: var(--ink);
-  --ink-soft: oklch(0.702 0.011 75);
+  --ink-soft: oklch(0.74 0.03 260);
 
-  --accent: oklch(0.732 0.118 52);
-  --accent-soft: oklch(0.302 0.052 45);
-  --accent-foreground: oklch(0.19 0.02 50);
+  --accent: oklch(0.84 0.14 205);
+  --accent-2: oklch(0.7 0.21 295);
+  --accent-soft: oklch(0.28 0.06 230);
+  --accent-foreground: oklch(0.16 0.03 255);
 
   --card: var(--paper-raised);
   --card-foreground: var(--ink);
@@ -122,23 +135,26 @@
 
   --primary: var(--ink);
   --primary-foreground: var(--paper);
-  --secondary: oklch(0.268 0.0095 55);
+  --secondary: oklch(0.24 0.03 270);
   --secondary-foreground: var(--ink);
-  --muted: oklch(0.268 0.0095 55);
+  --muted: oklch(0.24 0.03 270);
   --muted-foreground: var(--ink-soft);
 
   --destructive: oklch(0.674 0.182 24);
-  --border: oklch(0.949 0.006 84 / 0.14);
-  --border-strong: oklch(0.949 0.006 84 / 0.3);
-  --input: oklch(0.949 0.006 84 / 0.2);
+  --border: oklch(0.96 0.01 250 / 0.12);
+  --border-strong: oklch(0.96 0.01 250 / 0.3);
+  --input: oklch(0.96 0.01 250 / 0.2);
   --ring: var(--accent);
 
-  --grain-opacity: 0.05;
+  --grain-opacity: 0.035;
+  --glass: oklch(0.2 0.03 270 / 0.6);
+  --aurora-opacity: 0.55;
+  --grid-line: oklch(0.96 0.01 250 / 0.05);
 
-  --shadow-lift: 0 1px 2px -0.5px oklch(0 0 0 / 0.4),
-    0 12px 28px -12px oklch(0 0 0 / 0.55);
-  --shadow-lift-lg: 0 2px 4px -1px oklch(0 0 0 / 0.45),
-    0 28px 56px -20px oklch(0 0 0 / 0.7);
+  --shadow-lift: 0 1px 2px -0.5px oklch(0 0 0 / 0.5),
+    0 12px 28px -12px oklch(0 0 0 / 0.6);
+  --shadow-lift-lg: 0 2px 4px -1px oklch(0 0 0 / 0.5),
+    0 28px 56px -20px oklch(0 0 0 / 0.75);
 }
 
 @layer base {
@@ -159,7 +175,7 @@
   }
 
   ::selection {
-    background-color: color-mix(in oklch, var(--accent) 24%, transparent);
+    background-color: color-mix(in oklch, var(--accent) 35%, transparent);
     color: var(--foreground);
   }
 
@@ -167,12 +183,16 @@
     @apply outline-2 outline-offset-3 outline-ring;
   }
 
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
   h1,
   h2,
   h3,
   h4 {
-    @apply font-serif text-balance;
-    font-variation-settings: "SOFT" 0, "WONK" 0;
+    @apply font-display text-balance;
   }
 
   input,
@@ -214,7 +234,7 @@
 
   .link-underline {
     @apply relative inline-block;
-    background-image: linear-gradient(currentColor, currentColor);
+    background-image: var(--gradient-neon);
     background-position: 0 100%;
     background-repeat: no-repeat;
     background-size: 0% 1px;
@@ -237,12 +257,135 @@
   }
 }
 
-@utility wonky {
-  font-variation-settings: "SOFT" 0, "WONK" 1;
+/* Neon gradient fill for emphasised words. */
+@utility text-gradient {
+  background-image: var(--gradient-neon);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-shift 8s ease-in-out infinite alternate;
+}
+
+@keyframes gradient-shift {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+@keyframes aurora-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6%, -4%, 0) scale(1.12);
+  }
+  100% {
+    transform: translate3d(-5%, 5%, 0) scale(0.96);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
+
+  .text-gradient {
+    animation: none;
+  }
+}
+
+/* Page transitions (React <ViewTransition> in each page): quick blur-out, then a lifting blur-in. */
+::view-transition-old(.page-exit) {
+  animation: 200ms var(--ease-out-expo) both vt-out;
+}
+
+::view-transition-new(.page-enter) {
+  animation: 380ms var(--ease-out-expo) 80ms both vt-in;
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(12px);
+  }
+}
+
+/* Theme switch: the new theme grows from the toggle as a circle (see ThemeToggle). */
+html.theme-transition::view-transition-old(root),
+html.theme-transition::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-transition::view-transition-old(root) {
+  z-index: 1;
+}
+
+html.theme-transition::view-transition-new(root) {
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/*
+ * Arabic typography. The Latin-only display faces have no Arabic glyphs,
+ * letter-spacing breaks the joins between Arabic letters, the tight display
+ * line-heights clip its taller ascenders and descenders, and Arabic has no
+ * italic form. Unlayered so these win over the layered utilities.
+ */
+:lang(ar) {
+  font-family: var(--font-arabic), system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+:lang(ar) .hero-title {
+  line-height: 1.15;
+}
+
+:lang(ar) :is(.section-heading-title, .contact-heading, .text-display) {
+  line-height: 1.25;
+}
+
+:lang(ar) .italic {
+  font-style: normal;
+}
+
+/*
+ * Text blocks take their direction from their own content, so CMS copy that
+ * has no Arabic translation yet keeps its punctuation and alignment on Arabic
+ * pages. Arabic text resolves to right-to-left as usual.
+ */
+[dir="rtl"] :is(p, h1, h2, h3, h4, li, dd) {
+  unicode-bidi: plaintext;
+}
+
+/* Grow the hover underline from the inline start in right-to-left text. */
+[dir="rtl"] .link-underline {
+  background-position: 100% 100%;
 }

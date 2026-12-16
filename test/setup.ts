@@ -9,6 +9,7 @@ afterEach(() => {
   document.documentElement.className = "";
   document.documentElement.style.colorScheme = "";
   localStorage.clear();
+  sessionStorage.clear();
 });
 
 // jsdom does not implement matchMedia, which Motion reads on import.

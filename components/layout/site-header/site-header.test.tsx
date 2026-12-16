@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { I18nProvider } from "@/components/i18n/i18n-provider";
+import { ar } from "@/lib/i18n/dictionaries/ar";
 import { SiteHeader } from "./site-header";
 
 const siteName = "Example Studio";
@@ -10,20 +12,27 @@ describe("SiteHeader", () => {
 
     const nav = screen.getByRole("navigation", { name: "Primary" });
 
-    expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual([
-      "Home",
-      "Work",
-      "Contact",
-    ]);
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((link) => link.textContent),
+    ).toEqual(["Home", "Work", "Contact"]);
     expect(within(nav).queryByText(/journal/i)).not.toBeInTheDocument();
   });
 
   it("marks the current page and keeps the wordmark accessible", () => {
     render(<SiteHeader siteName={siteName} />);
 
-    expect(screen.getByRole("link", { name: `${siteName} — home` })).toHaveAttribute("href", "/");
-    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: "Work" })).not.toHaveAttribute("aria-current");
+    expect(
+      screen.getByRole("link", { name: `${siteName} — home` }),
+    ).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByRole("link", { name: "Work" })).not.toHaveAttribute(
+      "aria-current",
+    );
   });
 
   it("keeps the collapsed mobile menu inert and hidden from assistive tech", () => {
@@ -55,7 +64,9 @@ describe("SiteHeader", () => {
 
     const mobileNav = screen.getByRole("navigation", { name: "Mobile" });
 
-    expect(within(mobileNav).getByRole("link", { name: "Work" })).toHaveAttribute("href", "/#work");
+    expect(
+      within(mobileNav).getByRole("link", { name: "Work" }),
+    ).toHaveAttribute("href", "/#work");
 
     fireEvent.click(screen.getByRole("button", { name: "Close menu" }));
 
@@ -75,7 +86,9 @@ describe("SiteHeader", () => {
   it("offers the theme toggle next to the menu button", () => {
     render(<SiteHeader siteName={siteName} />);
 
-    expect(screen.getByRole("button", { name: "Switch to dark theme" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Switch to light theme" }),
+    ).toBeInTheDocument();
   });
 
   it("hides the Work link when there is no Work section to link to", () => {
@@ -83,9 +96,39 @@ describe("SiteHeader", () => {
 
     const nav = screen.getByRole("navigation", { name: "Primary" });
 
-    expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual([
-      "Home",
-      "Contact",
-    ]);
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((link) => link.textContent),
+    ).toEqual(["Home", "Contact"]);
+  });
+
+  it("offers Arabic from the English header", () => {
+    render(<SiteHeader siteName={siteName} />);
+
+    const switcher = screen.getByRole("link", {
+      name: "Switch language to العربية",
+    });
+
+    expect(switcher).toHaveAttribute("href", "/ar");
+    expect(switcher).toHaveAttribute("hreflang", "ar");
+    expect(within(switcher).getByText("العربية")).toHaveAttribute("lang", "ar");
+  });
+
+  it("localizes the navigation and offers English from the Arabic header", () => {
+    render(
+      <I18nProvider locale="ar" dictionary={ar}>
+        <SiteHeader siteName={siteName} />
+      </I18nProvider>,
+    );
+
+    const nav = screen.getByRole("navigation", { name: ar.header.primaryNav });
+
+    expect(
+      within(nav).getByRole("link", { name: ar.header.nav.work }),
+    ).toHaveAttribute("href", "/ar#work");
+    expect(
+      screen.getByRole("link", { name: "تغيير اللغة إلى English" }),
+    ).toHaveAttribute("href", "/");
   });
 });

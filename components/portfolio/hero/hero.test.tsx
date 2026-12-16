@@ -5,12 +5,19 @@ import { Hero } from "./hero";
 
 describe("Hero", () => {
   it("renders the headline, introduction and section anchor", () => {
-    const { container } = render(<Hero content={heroContent} settings={siteSettings} />);
+    const { container } = render(
+      <Hero content={heroContent} settings={siteSettings} />,
+    );
 
     expect(container.querySelector("#top")).not.toBeNull();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(heroContent.headline);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      heroContent.headline,
+    );
     expect(screen.getByText(heroContent.introduction)).toBeInTheDocument();
-    expect(container.querySelector("#top")).toHaveAttribute("aria-labelledby", "top-title");
+    expect(container.querySelector("#top")).toHaveAttribute(
+      "aria-labelledby",
+      "top-title",
+    );
     expect(
       screen.getByRole("heading", { level: 1, name: heroContent.headline }),
     ).toBeInTheDocument();
@@ -20,16 +27,25 @@ describe("Hero", () => {
   });
 
   it("shows the availability message only when the profile is available", () => {
-    const { rerender } = render(<Hero content={heroContent} settings={siteSettings} />);
-
-    // Shown twice: once as the availability eyebrow and once as the status fact.
-    expect(screen.getAllByText("Available for select projects")).toHaveLength(2);
-
-    rerender(
-      <Hero content={heroContent} settings={{ ...siteSettings, isAvailable: false }} />,
+    const { rerender } = render(
+      <Hero content={heroContent} settings={siteSettings} />,
     );
 
-    expect(screen.queryByText("Available for select projects")).not.toBeInTheDocument();
+    // Shown twice: once as the availability eyebrow and once as the status fact.
+    expect(screen.getAllByText("Available for select projects")).toHaveLength(
+      2,
+    );
+
+    rerender(
+      <Hero
+        content={heroContent}
+        settings={{ ...siteSettings, isAvailable: false }}
+      />,
+    );
+
+    expect(
+      screen.queryByText("Available for select projects"),
+    ).not.toBeInTheDocument();
   });
 
   it("renders internal calls to action as plain links", () => {
@@ -46,7 +62,10 @@ describe("Hero", () => {
   it("opens external calls to action in a new tab without a referrer", () => {
     render(
       <Hero
-        content={{ ...heroContent, primaryButtonUrl: "https://example.com/work" }}
+        content={{
+          ...heroContent,
+          primaryButtonUrl: "https://example.com/work",
+        }}
         settings={siteSettings}
       />,
     );
@@ -61,7 +80,9 @@ describe("Hero", () => {
   it("renders the portrait with its alternative text", () => {
     render(<Hero content={heroContent} settings={siteSettings} />);
 
-    expect(screen.getByRole("img", { name: "Portrait of the developer" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "Portrait of the developer" }),
+    ).toBeInTheDocument();
   });
 
   it("lists role, location and availability from the settings entry", () => {
@@ -72,7 +93,9 @@ describe("Hero", () => {
     expect(screen.getByText("Based in")).toBeInTheDocument();
     expect(screen.getByText("Lisbon, Portugal")).toBeInTheDocument();
     expect(screen.getByText("Status")).toBeInTheDocument();
-    expect(screen.getAllByText("Available for select projects")).toHaveLength(2);
+    expect(screen.getAllByText("Available for select projects")).toHaveLength(
+      2,
+    );
   });
 
   it("does not invent facts that the CMS does not provide", () => {

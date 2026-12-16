@@ -8,11 +8,20 @@
   }
 
   .project-card {
-    @apply border-border bg-card relative flex h-full w-full flex-col overflow-hidden rounded-[var(--radius-lg)] border;
+    @apply glass border-border relative flex h-full w-full flex-col overflow-hidden rounded-[var(--radius-xl)] border;
     transition:
       transform 0.5s var(--ease-out-expo),
       box-shadow 0.5s var(--ease-out-expo),
       border-color 0.5s var(--ease-out-expo);
+  }
+
+  .project-card-tilt {
+    @apply h-full w-full;
+  }
+
+  /* Keep card content above the spotlight glow layer. */
+  .project-card > * {
+    @apply relative z-[1];
   }
 
   .project-card-media {
@@ -20,20 +29,22 @@
   }
 
   .project-card-image {
-    @apply h-full w-full object-cover saturate-[0.85];
-    transition: filter 0.7s var(--ease-out-expo);
+    @apply h-full w-full object-cover saturate-[0.8];
+    transition:
+      filter 0.7s var(--ease-out-expo),
+      transform 0.9s var(--ease-out-expo);
   }
 
   .project-card-media-fallback {
-    @apply bg-muted from-accent/10 to-muted grid h-full w-full place-items-center bg-gradient-to-br;
+    @apply bg-muted from-accent/15 to-accent-2/10 grid h-full w-full place-items-center bg-gradient-to-br;
   }
 
   .project-card-initial {
-    @apply text-accent/50 font-serif text-4xl italic;
+    @apply text-gradient font-display text-5xl font-semibold;
   }
 
   .project-card-featured {
-    @apply absolute top-4 left-4 z-10;
+    @apply absolute start-4 top-4 z-10;
   }
 
   .project-card-fade {
@@ -45,7 +56,7 @@
   }
 
   .project-card-title {
-    @apply text-title text-ink text-[1.6rem] tracking-[-0.028em];
+    @apply text-title text-ink text-[1.6rem] tracking-[-0.028em] transition-colors duration-300;
   }
 
   .project-card-description {
@@ -65,20 +76,25 @@
     transition: color 0.3s var(--ease-out-expo);
   }
 
+  /* Mirrored in RTL so the external-link arrow points toward the reading direction. */
   .project-card-link-icon {
-    @apply size-3.5;
+    @apply size-3.5 rtl:-scale-x-100;
     transition: transform 0.5s var(--ease-out-expo);
   }
 
   @media (hover: hover) {
     .project-card:hover {
-      transform: translateY(-0.25rem);
-      border-color: var(--border-strong);
-      box-shadow: var(--shadow-lift-lg);
+      border-color: color-mix(in oklch, var(--accent) 50%, transparent);
+      box-shadow: var(--shadow-glow-lg);
     }
 
     .project-card:hover .project-card-image {
-      filter: saturate(1);
+      filter: saturate(1.1);
+      transform: scale(1.06);
+    }
+
+    .project-card:hover .project-card-title {
+      color: var(--accent);
     }
 
     .project-card-link:hover {
@@ -97,10 +113,7 @@
       transition: none;
     }
 
-    .project-card:hover {
-      transform: none;
-    }
-
+    .project-card:hover .project-card-image,
     .project-card-link:hover .project-card-link-icon {
       transform: none;
     }

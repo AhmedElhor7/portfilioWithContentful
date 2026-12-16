@@ -5,7 +5,9 @@ import { motion, useReducedMotion } from "motion/react";
 import { CHAT_LIMITS } from "@/lib/chatbot/request";
 import { ChatError } from "./chat-error";
 import { ChatHeader } from "./chat-header";
-import { CHATBOT_LABELS, CHATBOT_WINDOW_ID } from "./defines";
+import { useI18n } from "@/components/i18n/i18n-provider";
+import { formatMessage } from "@/lib/i18n/config";
+import { CHATBOT_WINDOW_ID } from "./defines";
 import { MessageInput } from "./message-input";
 import { MessageList } from "./message-list";
 import type { ChatWindowProps } from "./types";
@@ -30,6 +32,7 @@ export function ChatWindow({
   onDismissError,
   onReset,
 }: ChatWindowProps) {
+  const { labels } = useI18n().dictionary.chatbot;
   const reducedMotion = useReducedMotion();
   const panelRef = React.useRef<HTMLDivElement>(null);
 
@@ -93,12 +96,14 @@ export function ChatWindow({
       id={CHATBOT_WINDOW_ID}
       role="dialog"
       aria-modal="true"
-      aria-label={CHATBOT_LABELS.dialog(ownerName)}
+      aria-label={
+        ownerName ? formatMessage(labels.dialogWithOwner, { owner: ownerName }) : labels.dialog
+      }
       className="chatbot-panel"
-      initial={reducedMotion ? false : { opacity: 0, y: 18, scale: 0.98 }}
+      initial={reducedMotion ? false : { opacity: 0, y: 24, scale: 0.9 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={reducedMotion ? undefined : { opacity: 0, y: 12, scale: 0.98 }}
-      transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+      exit={reducedMotion ? undefined : { opacity: 0, y: 16, scale: 0.94 }}
+      transition={{ type: "spring", stiffness: 340, damping: 28, mass: 0.8 }}
     >
       <ChatHeader
         ownerName={ownerName}

@@ -37,7 +37,9 @@ describe("SectionReveal", () => {
     const section = container.querySelector("#contact") as HTMLElement;
 
     expect(section.tagName).toBe("SECTION");
-    expect(section.style.opacity === "" || section.style.opacity === "1").toBe(true);
+    expect(section.style.opacity === "" || section.style.opacity === "1").toBe(
+      true,
+    );
     expect(screen.getByText("Contact")).toBeVisible();
 
     motionState.reducedMotion = false;
@@ -47,8 +49,12 @@ describe("SectionReveal", () => {
     expect(SECTION_REVEAL_OFFSETS.left.x).toBeLessThan(0);
     expect(SECTION_REVEAL_OFFSETS.right.x).toBeGreaterThan(0);
     expect(SECTION_REVEAL_OFFSETS.up.y).toBeGreaterThan(0);
-    expect(SECTION_REVEAL_OFFSETS.left.x).toBe(-SECTION_REVEAL_DEFAULTS.distance);
-    expect(SECTION_REVEAL_OFFSETS.right.x).toBe(SECTION_REVEAL_DEFAULTS.distance);
+    expect(SECTION_REVEAL_OFFSETS.left.x).toBe(
+      -SECTION_REVEAL_DEFAULTS.distance,
+    );
+    expect(SECTION_REVEAL_OFFSETS.right.x).toBe(
+      SECTION_REVEAL_DEFAULTS.distance,
+    );
     expect(SECTION_REVEAL_OFFSETS.up.y).toBe(SECTION_REVEAL_DEFAULTS.distance);
   });
 });

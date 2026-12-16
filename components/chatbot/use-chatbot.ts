@@ -3,9 +3,7 @@
 import * as React from "react";
 import { readApiError, readApiReply, toApiMessages } from "@/lib/chatbot/request";
 import type { ChatMessage, ChatRole } from "@/lib/chatbot/types";
-import { CHATBOT_COPY } from "./defines";
-
-const GENERIC_ERROR = CHATBOT_COPY.genericError;
+import { useI18n } from "@/components/i18n/i18n-provider";
 
 let messageCounter = 0;
 
@@ -35,10 +33,13 @@ export interface UseChatbotResult {
 /**
  * @description Owns the current-session conversation and the request lifecycle.
  * Only one request can run at a time, failed requests keep their user message,
- * and a retry reuses the same history instead of duplicating it.
+ * and a retry reuses the same history instead of duplicating it. The active
+ * locale is sent as `Accept-Language`, so the server answers in that language.
  * @returns Conversation state and actions for the chatbot UI.
  */
 export function useChatbot(): UseChatbotResult {
+  const { locale, dictionary } = useI18n();
+  const genericError = dictionary.chatbot.copy.genericError;
   const [messages, setMessages] = React.useState<ChatMessage[]>([]);
   const [isSending, setIsSending] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -57,7 +58,7 @@ export function useChatbot(): UseChatbotResult {
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Accept-Language": locale },
         body: JSON.stringify({ messages: toApiMessages(history) }),
         signal: controller.signal,
       });
@@ -65,13 +66,13 @@ export function useChatbot(): UseChatbotResult {
       const data: unknown = await response.json().catch(() => null);
 
       if (!response.ok) {
-        throw new ChatRequestError(readApiError(data) ?? GENERIC_ERROR);
+        throw new ChatRequestError(readApiError(data) ?? genericError);
       }
 
       const reply = readApiReply(data);
 
       if (!reply) {
-        throw new ChatRequestError(GENERIC_ERROR);
+        throw new ChatRequestError(genericError);
       }
 
       setMessages((current) => [...current, createMessage("assistant", reply)]);
@@ -84,7 +85,7 @@ export function useChatbot(): UseChatbotResult {
         caught instanceof Error ? caught.message : caught,
       );
 
-      setError(caught instanceof ChatRequestError ? caught.message : GENERIC_ERROR);
+      setError(caught instanceof ChatRequestError ? caught.message : genericError);
       setLastFailedRequest(history);
     } finally {
       if (!controller.signal.aborted) {
@@ -95,7 +96,7 @@ export function useChatbot(): UseChatbotResult {
         activeRequest.current = null;
       }
     }
-  }, []);
+  }, [genericError, locale]);
 
   const sendMessage = React.useCallback(
     (message: string) => {

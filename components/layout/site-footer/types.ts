@@ -1,3 +1,5 @@
+import type { Locale } from "@/lib/i18n/config";
+
 /**
  * @description Props for the site footer.
  */
@@ -10,6 +12,8 @@ export interface SiteFooterProps {
   gitHubUrl?: string | null;
   /** LinkedIn profile URL; the link is omitted when missing. */
   linkedInUrl?: string | null;
+  /** Interface locale; defaults to English. */
+  locale?: Locale;
 }
 
 /** A resolved social link. */

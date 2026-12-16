@@ -70,7 +70,7 @@ server to run on. Deploying it as a static export is not supported.
 
 ### Content refresh behavior
 
-The homepage (`app/page.tsx`) uses time-based Incremental Static Regeneration
+The homepage (`app/[lang]/page.tsx`) uses time-based Incremental Static Regeneration
 (`export const revalidate = 300`); the chat assistant's knowledge cache
 (`lib/chatbot/knowledge.ts`) uses the same 300-second window. In practice
 this means:
@@ -91,6 +91,45 @@ this means:
 at build/request time. Both read `NEXT_PUBLIC_SITE_URL`; when it is not
 configured, the sitemap returns no entries and `robots.txt` omits the
 `Sitemap:` line, so no placeholder host is ever published.
+
+## Languages (English and Arabic)
+
+The site is available in English (default, left-to-right) and Arabic
+(right-to-left):
+
+- **Routing:** every page lives under `app/[lang]`. `proxy.ts` keeps English
+  on the existing unprefixed URLs (`/` is rewritten to `/en` internally, and
+  `/en/...` redirects to the unprefixed URL); Arabic is served from `/ar`.
+  The header's language switcher keeps the current path and in-page anchor.
+- **Interface copy:** all interface text lives in `lib/i18n/dictionaries`.
+  `en.ts` is the source shape, so a missing Arabic string fails the type
+  check. Server components receive a `locale` prop; client components read
+  the dictionary through `useI18n()` (`components/i18n/i18n-provider.tsx`).
+- **Right-to-left layout:** the layout sets `lang` and `dir` on `<html>`.
+  Styles use logical properties (`ms-*`, `start-*`, `text-start`, …); arrows
+  that point "forward" are mirrored with `rtl:-scale-x-100`. Arabic text uses
+  IBM Plex Sans Arabic (see the end of `app/globals.css`), which English pages
+  never download.
+- **Chat assistant:** the client sends the active locale in the
+  `Accept-Language` header; the server answers, and returns its error
+  messages, in that language from the same Contentful knowledge.
+
+### Translating Contentful content
+
+Portfolio content is fetched with the Contentful locale `ar` on Arabic
+pages. Until the space has that locale, the Arabic pages fall back to the
+English entries, so they show Arabic interface text around English content.
+To translate the content:
+
+1. In Contentful, **Settings → Locales → Add locale**: Arabic, code `ar`,
+   fallback `English (United States)`.
+2. In each content type, mark the user-facing text fields as **localized**
+   (for example the hero headline, introduction and button labels, the About
+   and Contact text, project names and descriptions, the professional title,
+   location and availability message, and the site description).
+3. Enter the Arabic text on the existing entries and publish them. Fields
+   left empty in Arabic use the English value. Technology names, URLs and
+   email addresses do not need translating.
 
 ## Security notes
 

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { generateGrokReply } from "@/lib/chatbot/grok";
 import { getPortfolioKnowledge } from "@/lib/chatbot/knowledge";
+import { localeFromAcceptLanguage } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getClientKey, isRateLimited } from "@/lib/chatbot/rate-limit";
 import { parseChatRequest, readJsonBodyWithLimit } from "@/lib/chatbot/request";
 import type { ChatErrorResponse } from "@/lib/chatbot/types";
@@ -17,13 +19,18 @@ function errorResponse(error: string, status: number) {
 /**
  * @description Secure server endpoint for the portfolio assistant. Grok and
  * Contentful credentials never leave the server; the browser only sends the
- * conversation and receives the answer text.
+ * conversation and receives the answer text. The client's `Accept-Language`
+ * header selects the reply language, the localized knowledge and the
+ * language of the error messages.
  * @param request Incoming chat request.
  * @returns A JSON answer or a visitor-safe error.
  */
 export async function POST(request: Request) {
+  const locale = localeFromAcceptLanguage(request.headers.get("accept-language"));
+  const errors = getDictionary(locale).chatbot.errors;
+
   if (isRateLimited(getClientKey(request.headers))) {
-    return errorResponse("Too many messages. Please wait a moment and try again.", 429);
+    return errorResponse(errors.rateLimited, 429);
   }
 
   // Fast path: reject obviously oversized requests before reading the body.
@@ -33,21 +40,19 @@ export async function POST(request: Request) {
   const contentLength = Number(request.headers.get("content-length") ?? 0);
 
   if (Number.isFinite(contentLength) && contentLength > MAX_REQUEST_BYTES) {
-    return errorResponse("The request is too large.", 413);
+    return errorResponse(errors.tooLarge, 413);
   }
 
   const bodyResult = await readJsonBodyWithLimit(request, MAX_REQUEST_BYTES);
 
   if (!bodyResult.ok) {
     return errorResponse(
-      bodyResult.status === 413
-        ? "The request is too large."
-        : "The request could not be understood.",
+      bodyResult.status === 413 ? errors.tooLarge : errors.badRequest,
       bodyResult.status,
     );
   }
 
-  const parsed = parseChatRequest(bodyResult.body);
+  const parsed = parseChatRequest(bodyResult.body, errors);
 
   if (!parsed.ok) {
     return errorResponse(parsed.error, 400);
@@ -56,29 +61,23 @@ export async function POST(request: Request) {
   let knowledge;
 
   try {
-    knowledge = await getPortfolioKnowledge();
+    knowledge = await getPortfolioKnowledge(locale);
   } catch {
-    return errorResponse(
-      "The portfolio content is temporarily unavailable. Please try again later.",
-      503,
-    );
+    return errorResponse(errors.contentUnavailable, 503);
   }
 
-  const result = await generateGrokReply(parsed.request.messages, knowledge);
+  const result = await generateGrokReply(parsed.request.messages, knowledge, locale);
 
   if (!result.ok) {
     if (result.reason === "not_configured") {
-      return errorResponse("The portfolio assistant is not configured yet.", 503);
+      return errorResponse(errors.notConfigured, 503);
     }
 
     if (result.reason === "busy") {
-      return errorResponse(
-        "The assistant is busy right now. Please try again in a moment.",
-        503,
-      );
+      return errorResponse(errors.busy, 503);
     }
 
-    return errorResponse("The assistant could not answer right now. Please try again.", 502);
+    return errorResponse(errors.failed, 502);
   }
 
   return NextResponse.json({ message: result.text });

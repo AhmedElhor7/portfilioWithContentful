@@ -5,9 +5,14 @@ import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
   [
-    "group/btn relative inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap",
+    "group/btn relative inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden whitespace-nowrap",
     "font-mono text-[0.75rem] font-medium tracking-[0.08em] uppercase",
     "border border-transparent transition-all duration-300 ease-[var(--ease-out-expo)]",
+    "active:scale-[0.97]",
+    // Light sheen that sweeps across on hover.
+    "before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full before:skew-x-12",
+    "before:bg-gradient-to-r before:from-transparent before:via-white/25 before:to-transparent",
+    "before:transition-transform before:duration-700 before:ease-[var(--ease-out-expo)] hover:before:translate-x-full",
     "outline-none select-none",
     "focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     "disabled:pointer-events-none disabled:opacity-45",
@@ -17,15 +22,17 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // `ink` and `paper` invert with the theme, so these need no `dark:` overrides:
-        // dark text on light paper in light mode, light text on dark paper in dark mode.
-        solid: "bg-ink text-paper hover:bg-accent hover:text-accent-foreground",
-        outline: "border-border-strong text-ink hover:border-ink hover:bg-ink hover:text-paper",
+        // The neon gradient shifts across the button and gains a glow on hover.
+        solid:
+          "bg-[image:var(--gradient-neon)] bg-[length:200%_100%] bg-left text-accent-foreground hover:bg-right hover:shadow-glow-lg",
+        outline:
+          "border-border-strong bg-background/40 text-ink backdrop-blur-sm hover:border-accent hover:bg-accent/10 hover:text-accent hover:shadow-glow",
         ghost: "text-ink-soft hover:text-ink hover:bg-muted",
-        accent: "bg-accent text-accent-foreground hover:brightness-110",
+        accent:
+          "bg-accent text-accent-foreground hover:shadow-glow-lg hover:brightness-110",
         underline:
-          "h-auto rounded-none px-0 text-ink hover:text-accent focus-visible:ring-0 focus-visible:ring-offset-0 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-right after:scale-x-0 after:bg-current after:transition-transform after:duration-300 after:ease-[var(--ease-out-expo)] hover:after:origin-left hover:after:scale-x-100",
-        link: "h-auto rounded-none px-0 text-accent underline-offset-4 hover:underline",
+          "h-auto overflow-visible rounded-none px-0 text-ink hover:text-accent before:hidden active:scale-100 focus-visible:ring-0 focus-visible:ring-offset-0 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-right after:scale-x-0 after:bg-current after:transition-transform after:duration-300 after:ease-[var(--ease-out-expo)] hover:after:origin-left hover:after:scale-x-100",
+        link: "h-auto overflow-visible rounded-none px-0 text-accent underline-offset-4 before:hidden active:scale-100 hover:underline",
       },
       size: {
         sm: "h-8 rounded-[var(--radius-sm)] px-3",

@@ -11,8 +11,14 @@ describe("About", () => {
       screen.getByRole("heading", { level: 2, name: aboutSection.heading }),
     ).toBeInTheDocument();
     expect(screen.getByText(aboutSection.description)).toBeInTheDocument();
-    expect(container.querySelector("#about")).toHaveAttribute("aria-labelledby", "about-title");
-    expect(screen.getByRole("heading", { level: 2 })).toHaveAttribute("id", "about-title");
+    expect(container.querySelector("#about")).toHaveAttribute(
+      "aria-labelledby",
+      "about-title",
+    );
+    expect(screen.getByRole("heading", { level: 2 })).toHaveAttribute(
+      "id",
+      "about-title",
+    );
   });
 
   it("shows the section index and label", () => {
@@ -38,9 +44,13 @@ describe("About", () => {
   });
 
   it("does not label the section when the entry has no heading", () => {
-    const { container } = render(<About section={{ ...aboutSection, heading: "" }} index="01" />);
+    const { container } = render(
+      <About section={{ ...aboutSection, heading: "" }} index="01" />,
+    );
 
-    expect(container.querySelector("#about")).not.toHaveAttribute("aria-labelledby");
+    expect(container.querySelector("#about")).not.toHaveAttribute(
+      "aria-labelledby",
+    );
     expect(screen.queryByRole("heading")).not.toBeInTheDocument();
   });
 });

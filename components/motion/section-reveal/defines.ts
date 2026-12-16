@@ -7,8 +7,8 @@ import { MOTION_EASE_OUT_EXPO } from "../defines";
  */
 export const SECTION_REVEAL_DEFAULTS = {
   /** Horizontal travel in pixels; intentionally small so the motion stays subtle. */
-  distance: 32,
-  duration: 1.1,
+  distance: 28,
+  duration: 0.7,
   ease: MOTION_EASE_OUT_EXPO,
   /** Fraction of the section that must be visible before it reveals. */
   threshold: 0.2,
@@ -22,7 +22,10 @@ export const SECTION_REVEAL_DEFAULTS = {
 } as const;
 
 /** Supported directions mapped to their offsets. */
-export const SECTION_REVEAL_OFFSETS: Record<RevealDirection, { x: number; y: number }> = {
+export const SECTION_REVEAL_OFFSETS: Record<
+  RevealDirection,
+  { x: number; y: number }
+> = {
   left: { x: -SECTION_REVEAL_DEFAULTS.distance, y: 0 },
   right: { x: SECTION_REVEAL_DEFAULTS.distance, y: 0 },
   up: { x: 0, y: SECTION_REVEAL_DEFAULTS.distance },

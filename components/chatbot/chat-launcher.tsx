@@ -3,7 +3,8 @@
 import * as React from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { MessageCircle, X } from "lucide-react";
-import { CHATBOT_COPY, CHATBOT_LABELS, CHATBOT_WINDOW_ID } from "./defines";
+import { useI18n } from "@/components/i18n/i18n-provider";
+import { CHATBOT_WINDOW_ID } from "./defines";
 import type { ChatLauncherProps } from "./types";
 
 /**
@@ -12,6 +13,7 @@ import type { ChatLauncherProps } from "./types";
  */
 export const ChatLauncher = React.forwardRef<HTMLButtonElement, ChatLauncherProps>(
   function ChatLauncher({ isOpen, onClick }, ref) {
+    const { labels, copy } = useI18n().dictionary.chatbot;
     const reducedMotion = useReducedMotion();
 
     return (
@@ -20,14 +22,14 @@ export const ChatLauncher = React.forwardRef<HTMLButtonElement, ChatLauncherProp
         type="button"
         className="chatbot-launcher"
         onClick={onClick}
-        aria-label={isOpen ? CHATBOT_LABELS.close : CHATBOT_LABELS.open}
+        aria-label={isOpen ? labels.close : labels.open}
         aria-expanded={isOpen}
         aria-controls={CHATBOT_WINDOW_ID}
         whileTap={reducedMotion ? undefined : { scale: 0.94 }}
       >
         {isOpen ? null : (
           <span className="chatbot-launcher-hint" aria-hidden>
-            {CHATBOT_COPY.launcherHint}
+            {copy.launcherHint}
           </span>
         )}
 

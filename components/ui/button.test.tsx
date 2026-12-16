@@ -3,23 +3,25 @@ import { describe, expect, it } from "vitest";
 import { ButtonLink } from "./button";
 
 describe("ButtonLink", () => {
-  it("renders internal calls to action with the solid ink/paper tokens", () => {
+  it("renders internal calls to action with the neon solid tokens", () => {
     render(<ButtonLink href="/work">Contact me</ButtonLink>);
 
     const link = screen.getByRole("link", { name: "Contact me" });
 
     expect(link).toHaveAttribute("href", "/work");
     expect(link).not.toHaveAttribute("target");
-    expect(link).toHaveClass("bg-ink", "text-paper");
+    expect(link).toHaveClass("bg-[image:var(--gradient-neon)]", "text-accent-foreground");
   });
 
   it("does not override the solid tokens with dark-only colours", () => {
     render(<ButtonLink href="/work">Contact me</ButtonLink>);
 
-    const className = screen.getByRole("link", { name: "Contact me" }).className;
+    const className = screen.getByRole("link", {
+      name: "Contact me",
+    }).className;
 
     // The dark-mode regression came from `dark:text-paper` and `dark:bg-paper`,
-    // which produced dark-on-dark text. The ink/paper tokens already invert.
+    // which produced dark-on-dark text. The accent tokens already adapt per theme.
     expect(className).not.toContain("dark:text-paper");
     expect(className).not.toContain("dark:bg-paper");
   });
@@ -31,7 +33,9 @@ describe("ButtonLink", () => {
       </ButtonLink>,
     );
 
-    const className = screen.getByRole("link", { name: "GitHub profile" }).className;
+    const className = screen.getByRole("link", {
+      name: "GitHub profile",
+    }).className;
 
     expect(className).toContain("text-ink");
     expect(className).toContain("border-border-strong");
@@ -63,7 +67,10 @@ describe("ButtonLink", () => {
 
   it("exposes a visible focus ring and forwards accessible names", () => {
     render(
-      <ButtonLink href="mailto:hello@example.com" aria-label="Email hello@example.com">
+      <ButtonLink
+        href="mailto:hello@example.com"
+        aria-label="Email hello@example.com"
+      >
         hello@example.com
       </ButtonLink>,
     );

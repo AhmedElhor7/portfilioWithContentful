@@ -1,0 +1,86 @@
+@layer components {
+  .aurora {
+    @apply pointer-events-none fixed inset-0 -z-10 overflow-hidden;
+    opacity: var(--aurora-opacity);
+  }
+
+  .aurora-blob {
+    @apply absolute rounded-full;
+    filter: blur(90px);
+    will-change: transform;
+    animation: aurora-drift 22s ease-in-out infinite alternate;
+  }
+
+  .aurora-blob-a {
+    @apply -top-[18%] -start-[10%] size-[46rem] max-w-[90vw];
+    background: radial-gradient(circle, var(--accent), transparent 68%);
+  }
+
+  .aurora-blob-b {
+    @apply top-[28%] -end-[14%] size-[42rem] max-w-[85vw];
+    background: radial-gradient(circle, var(--accent-2), transparent 68%);
+    animation-duration: 28s;
+    animation-delay: -8s;
+  }
+
+  .aurora-blob-c {
+    @apply -bottom-[22%] start-[24%] size-[38rem] max-w-[80vw];
+    background: radial-gradient(
+      circle,
+      color-mix(in oklch, var(--accent) 60%, var(--accent-2)),
+      transparent 68%
+    );
+    animation-duration: 34s;
+    animation-delay: -15s;
+  }
+
+  .aurora-grid {
+    @apply absolute inset-0;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 4rem 4rem;
+    mask-image: radial-gradient(
+      ellipse 80% 60% at 50% 30%,
+      #000 30%,
+      transparent 80%
+    );
+  }
+
+  .scroll-progress {
+    @apply fixed inset-x-0 top-0 z-[60] h-0.5 origin-left rtl:origin-right;
+    background-image: var(--gradient-neon);
+    box-shadow: 0 0 12px var(--accent);
+  }
+
+  .cursor-dot,
+  .cursor-ring {
+    @apply pointer-events-none fixed top-0 left-0 z-[70] rounded-full;
+    translate: -50% -50%;
+    will-change: transform;
+  }
+
+  .cursor-dot {
+    @apply bg-accent size-1.5;
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .cursor-ring {
+    @apply border-accent/60 size-9 border;
+    transition:
+      width 0.25s var(--ease-out-expo),
+      height 0.25s var(--ease-out-expo),
+      background-color 0.25s var(--ease-out-expo),
+      border-color 0.25s var(--ease-out-expo);
+  }
+
+  .cursor-ring[data-hovering="true"] {
+    @apply bg-accent/10 border-accent size-14;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aurora-blob {
+      animation: none;
+    }
+  }
+}

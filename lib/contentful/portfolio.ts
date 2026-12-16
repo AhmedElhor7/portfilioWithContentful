@@ -1,4 +1,6 @@
 import { cache } from "react";
+import { DEFAULT_LOCALE, LOCALE_SETTINGS, type Locale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 import {
   ABOUT_SECTION_CONTENT_TYPE,
   CONTACT_SECTION_CONTENT_TYPE,
@@ -31,14 +33,44 @@ type RawEntry = {
 };
 
 /**
- * Fallbacks used only when the matching Contentful entry is missing.
- * The headline and anchor targets are the values agreed for the portfolio;
- * no other copy is invented.
+ * Anchor targets used only when the hero entry is missing. The matching
+ * fallback copy is localized in `lib/i18n/dictionaries`; no other copy is
+ * invented.
  */
-const FALLBACK_HERO_HEADLINE = "Software Developer specializing in Front-End Development";
-const FALLBACK_PRIMARY_BUTTON = { label: "Selected work", url: "#work" };
-const FALLBACK_SECONDARY_BUTTON = { label: "Get in touch", url: "#contact" };
-const FALLBACK_CONTACT_HEADING = "Let\u2019s talk.";
+const FALLBACK_PRIMARY_BUTTON_URL = "#work";
+const FALLBACK_SECONDARY_BUTTON_URL = "#contact";
+
+/**
+ * @description Runs a Contentful query in the Contentful locale mapped to the
+ * interface locale. When that locale does not exist in the space yet
+ * (Contentful answers `400 Unknown locale`), the query is repeated in the
+ * space default locale, so a localized page shows the default content rather
+ * than nothing.
+ * @param locale Interface locale.
+ * @param request Query to run with the extra locale parameter.
+ * @returns The query result.
+ */
+async function withLocaleFallback<T>(
+  locale: Locale,
+  request: (localeQuery: { locale?: string }) => Promise<T>,
+): Promise<T> {
+  const contentfulLocale = LOCALE_SETTINGS[locale].contentfulLocale;
+
+  if (!contentfulLocale) return request({});
+
+  try {
+    return await request({ locale: contentfulLocale });
+  } catch (error) {
+    if (!isUnknownLocaleError(error)) throw error;
+    return request({});
+  }
+}
+
+function isUnknownLocaleError(error: unknown): boolean {
+  return (
+    error instanceof Error && error.name === "BadRequest" && error.message.includes("Unknown locale")
+  );
+}
 
 /** Placeholder copy that should never be published as a real description. */
 const PLACEHOLDER_COPY = /^\s*(leave\s+empty|placeholder|todo|tbd|n\/?a)\b/i;
@@ -63,9 +95,10 @@ function readOrder(value: unknown): number | null {
 /**
  * @description Site-wide settings. The space holds a single `siteSettings` entry,
  * so the first published one is used.
+ * @param locale Interface locale; content is read in its mapped Contentful locale.
  * @returns The normalized settings, or `null` when unavailable.
  */
-export const getSiteSettings = cache(async (): Promise<SiteSettings | null> => {
+export const getSiteSettings = cache(async (locale: Locale = DEFAULT_LOCALE): Promise<SiteSettings | null> => {
   const client = getClient();
   if (!client) {
     console.error("[contentful] getSiteSettings: no client (missing credentials)");
@@ -73,11 +106,14 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings | null> => {
   }
 
   try {
-    const response = await client.getEntries<SiteSettingsSkeleton>({
-      content_type: SITE_SETTINGS_CONTENT_TYPE,
-      include: 2,
-      limit: 1,
-    });
+    const response = await withLocaleFallback(locale, (localeQuery) =>
+      client.getEntries<SiteSettingsSkeleton>({
+        content_type: SITE_SETTINGS_CONTENT_TYPE,
+        include: 2,
+        limit: 1,
+        ...localeQuery,
+      }),
+    );
 
     const entry = response.items[0];
 
@@ -111,9 +147,10 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings | null> => {
 
 /**
  * @description Hero copy and calls to action.
+ * @param locale Interface locale; content is read in its mapped Contentful locale.
  * @returns The normalized hero entry, or `null` when unavailable.
  */
-export const getHeroSection = cache(async (): Promise<HeroSection | null> => {
+export const getHeroSection = cache(async (locale: Locale = DEFAULT_LOCALE): Promise<HeroSection | null> => {
   const client = getClient();
   if (!client) {
     console.error("[contentful] getHeroSection: no client (missing credentials)");
@@ -121,11 +158,14 @@ export const getHeroSection = cache(async (): Promise<HeroSection | null> => {
   }
 
   try {
-    const response = await client.getEntries<HeroSectionSkeleton>({
-      content_type: HERO_SECTION_CONTENT_TYPE,
-      include: 2,
-      limit: 1,
-    });
+    const response = await withLocaleFallback(locale, (localeQuery) =>
+      client.getEntries<HeroSectionSkeleton>({
+        content_type: HERO_SECTION_CONTENT_TYPE,
+        include: 2,
+        limit: 1,
+        ...localeQuery,
+      }),
+    );
 
     const entry = response.items[0];
 
@@ -154,9 +194,10 @@ export const getHeroSection = cache(async (): Promise<HeroSection | null> => {
 
 /**
  * @description About section copy.
+ * @param locale Interface locale; content is read in its mapped Contentful locale.
  * @returns The normalized about entry, or `null` when unavailable.
  */
-export const getAboutSection = cache(async (): Promise<AboutSection | null> => {
+export const getAboutSection = cache(async (locale: Locale = DEFAULT_LOCALE): Promise<AboutSection | null> => {
   const client = getClient();
   if (!client) {
     console.error("[contentful] getAboutSection: no client (missing credentials)");
@@ -164,11 +205,14 @@ export const getAboutSection = cache(async (): Promise<AboutSection | null> => {
   }
 
   try {
-    const response = await client.getEntries<AboutSectionSkeleton>({
-      content_type: ABOUT_SECTION_CONTENT_TYPE,
-      include: 2,
-      limit: 1,
-    });
+    const response = await withLocaleFallback(locale, (localeQuery) =>
+      client.getEntries<AboutSectionSkeleton>({
+        content_type: ABOUT_SECTION_CONTENT_TYPE,
+        include: 2,
+        limit: 1,
+        ...localeQuery,
+      }),
+    );
 
     const entry = response.items[0];
 
@@ -193,9 +237,10 @@ export const getAboutSection = cache(async (): Promise<AboutSection | null> => {
 
 /**
  * @description Contact section copy. The email address lives in `siteSettings`.
+ * @param locale Interface locale; content is read in its mapped Contentful locale.
  * @returns The normalized contact entry, or `null` when unavailable.
  */
-export const getContactSection = cache(async (): Promise<ContactSection | null> => {
+export const getContactSection = cache(async (locale: Locale = DEFAULT_LOCALE): Promise<ContactSection | null> => {
   const client = getClient();
   if (!client) {
     console.error("[contentful] getContactSection: no client (missing credentials)");
@@ -203,11 +248,14 @@ export const getContactSection = cache(async (): Promise<ContactSection | null> 
   }
 
   try {
-    const response = await client.getEntries<ContactSectionSkeleton>({
-      content_type: CONTACT_SECTION_CONTENT_TYPE,
-      include: 2,
-      limit: 1,
-    });
+    const response = await withLocaleFallback(locale, (localeQuery) =>
+      client.getEntries<ContactSectionSkeleton>({
+        content_type: CONTACT_SECTION_CONTENT_TYPE,
+        include: 2,
+        limit: 1,
+        ...localeQuery,
+      }),
+    );
 
     const entry = response.items[0];
 
@@ -236,9 +284,10 @@ export const getContactSection = cache(async (): Promise<ContactSection | null> 
  * single call rather than paginating, since a portfolio is expected to list far
  * fewer projects than that; projects beyond the 1,000th would need pagination
  * (via `skip`) added here, which is not implemented.
+ * @param locale Interface locale; content is read in its mapped Contentful locale.
  * @returns The normalized projects; an empty list when the request fails.
  */
-export const getProjects = cache(async (): Promise<Project[]> => {
+export const getProjects = cache(async (locale: Locale = DEFAULT_LOCALE): Promise<Project[]> => {
   const client = getClient();
   if (!client) {
     console.error("[contentful] getProjects: no client (missing credentials)");
@@ -246,12 +295,15 @@ export const getProjects = cache(async (): Promise<Project[]> => {
   }
 
   try {
-    const response = await client.getEntries<ProjectSkeleton>({
-      content_type: PROJECT_CONTENT_TYPE,
-      include: 2,
-      limit: 1000,
-      order: ["fields.displayOrder"],
-    });
+    const response = await withLocaleFallback(locale, (localeQuery) =>
+      client.getEntries<ProjectSkeleton>({
+        content_type: PROJECT_CONTENT_TYPE,
+        include: 2,
+        limit: 1000,
+        order: ["fields.displayOrder"],
+        ...localeQuery,
+      }),
+    );
 
     if (!response.items || response.items.length === 0) {
       console.error("[contentful] getProjects: no entries found for content_type", PROJECT_CONTENT_TYPE);
@@ -304,24 +356,31 @@ export function resolveSiteDescription(settings: SiteSettings | null): string {
 /**
  * @description Hero values with the agreed fallbacks applied when the entry is missing.
  * @param hero The normalized hero entry, if any.
+ * @param locale Interface locale used for the fallback copy.
  * @returns Copy ready to render, including the fallback anchor targets.
  */
-export function resolveHero(hero: HeroSection | null): ResolvedHero {
+export function resolveHero(hero: HeroSection | null, locale: Locale = DEFAULT_LOCALE): ResolvedHero {
+  const fallback = getDictionary(locale).hero.fallback;
+
   return {
-    headline: hero?.headline || FALLBACK_HERO_HEADLINE,
+    headline: hero?.headline || fallback.headline,
     introduction: hero?.introduction ?? "",
-    primaryButtonLabel: hero?.primaryButtonLabel || FALLBACK_PRIMARY_BUTTON.label,
-    primaryButtonUrl: hero?.primaryButtonUrl ?? FALLBACK_PRIMARY_BUTTON.url,
-    secondaryButtonLabel: hero?.secondaryButtonLabel || FALLBACK_SECONDARY_BUTTON.label,
-    secondaryButtonUrl: hero?.secondaryButtonUrl ?? FALLBACK_SECONDARY_BUTTON.url,
+    primaryButtonLabel: hero?.primaryButtonLabel || fallback.primaryButton,
+    primaryButtonUrl: hero?.primaryButtonUrl ?? FALLBACK_PRIMARY_BUTTON_URL,
+    secondaryButtonLabel: hero?.secondaryButtonLabel || fallback.secondaryButton,
+    secondaryButtonUrl: hero?.secondaryButtonUrl ?? FALLBACK_SECONDARY_BUTTON_URL,
   };
 }
 
 /**
  * @description Contact heading falls back to a neutral line of copy.
  * @param contact The normalized contact entry, if any.
+ * @param locale Interface locale used for the fallback copy.
  * @returns The published heading or the fallback copy.
  */
-export function resolveContactHeading(contact: ContactSection | null): string {
-  return contact?.heading || FALLBACK_CONTACT_HEADING;
+export function resolveContactHeading(
+  contact: ContactSection | null,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
+  return contact?.heading || getDictionary(locale).contact.fallbackHeading;
 }

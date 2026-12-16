@@ -1,3 +1,4 @@
+import { ScrambleText } from "@/components/motion/scramble-text";
 import { cn } from "@/lib/utils";
 import { SECTION_HEADING_DEFAULT_ALIGN } from "./defines";
 import type { SectionHeadingProps } from "./types";
@@ -29,11 +30,13 @@ export function SectionHeading({
         </p>
         {title ? (
           <h2 id={titleId} className="section-heading-title">
-            {title}
+            {typeof title === "string" ? <ScrambleText text={title} /> : title}
           </h2>
         ) : null}
         {description ? (
-          <p className="section-lede section-heading-description">{description}</p>
+          <p className="section-lede section-heading-description">
+            {description}
+          </p>
         ) : null}
       </div>
       {children ? <div className="shrink-0">{children}</div> : null}

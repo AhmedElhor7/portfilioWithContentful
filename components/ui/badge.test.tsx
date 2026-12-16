@@ -9,13 +9,13 @@ describe("Badge", () => {
     expect(screen.getByText("TypeScript")).toBeInTheDocument();
   });
 
-  it("uses the inverting ink/paper tokens for the solid variant", () => {
+  it("uses the neon accent tokens for the solid variant", () => {
     render(<Badge variant="solid">Featured</Badge>);
 
     const className = screen.getByText("Featured").className;
 
-    expect(className).toContain("bg-ink");
-    expect(className).toContain("text-paper");
+    expect(className).toContain("bg-[image:var(--gradient-neon)]");
+    expect(className).toContain("text-accent-foreground");
     expect(className).not.toContain("dark:bg-paper");
     expect(className).not.toContain("dark:text-ink");
   });

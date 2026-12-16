@@ -12,6 +12,8 @@ type MaskRevealProps = {
   delay?: number;
   stagger?: number;
   duration?: number;
+  /** Number of trailing words that get the neon gradient fill. */
+  highlightLast?: number;
 };
 
 /**
@@ -25,8 +27,11 @@ const useIsomorphicLayoutEffect =
  * @description Splits a string into words and reveals each one from behind an
  * overflow mask. Intended for display headings, so pass plain text only. The
  * server markup stays readable; the hidden state is only applied on the client
- * right before the animation starts.
- * @param props Text, styling hooks and timing overrides.
+ * right before the animation starts. The words are separate inline blocks,
+ * which bidi reordering treats as units, so the wrapper takes its direction
+ * from the text itself: English copy keeps its word order on Arabic pages.
+ * @param props Text, styling hooks, timing overrides and how many trailing
+ * words are highlighted.
  * @returns The masked heading content.
  */
 export function MaskReveal({
@@ -34,8 +39,9 @@ export function MaskReveal({
   className,
   wordClassName,
   delay = 0,
-  stagger = 0.055,
-  duration = 0.85,
+  stagger = 0.045,
+  duration = 0.7,
+  highlightLast = 0,
 }: MaskRevealProps) {
   const reducedMotion = useReducedMotion();
   const controls = useAnimationControls();
@@ -65,6 +71,7 @@ export function MaskReveal({
 
   return (
     <motion.span
+      dir="auto"
       className={cn("inline", className)}
       variants={container}
       initial={false}
@@ -72,8 +79,19 @@ export function MaskReveal({
     >
       {words.map((value, index) => (
         <React.Fragment key={`${value}-${index}`}>
-          <span className={cn("inline-flex overflow-hidden pb-[0.12em] align-bottom", wordClassName)}>
-            <motion.span variants={word} className="inline-block will-change-transform">
+          <span
+            className={cn(
+              "inline-flex overflow-hidden pb-[0.12em] align-bottom",
+              wordClassName,
+            )}
+          >
+            <motion.span
+              variants={word}
+              className={cn(
+                "inline-block will-change-transform",
+                index >= words.length - highlightLast && "text-gradient",
+              )}
+            >
               {value}
             </motion.span>
           </span>
