@@ -7,12 +7,22 @@ describe("Projects", () => {
   it("renders one card per published project", () => {
     const { container } = render(<Projects projects={projects} index="02" />);
 
-    expect(screen.getByRole("heading", { level: 3, name: "Northwind" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 3, name: "Atlas" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Northwind" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Atlas" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("02")).toBeInTheDocument();
     expect(screen.getByText("Selected work")).toBeInTheDocument();
-    expect(container.querySelector("#work")).toHaveAttribute("aria-labelledby", "work-title");
-    expect(screen.getByRole("heading", { level: 2 })).toHaveAttribute("id", "work-title");
+    expect(container.querySelector("#work")).toHaveAttribute(
+      "aria-labelledby",
+      "work-title",
+    );
+    expect(screen.getByRole("heading", { level: 2 })).toHaveAttribute(
+      "id",
+      "work-title",
+    );
   });
 
   it("uses the work anchor so the header navigation can jump to it", () => {
@@ -36,6 +46,8 @@ describe("Projects", () => {
 
     rerender(<Projects projects={projects} index="02" topSpacing={false} />);
 
-    expect(container.querySelector("#work")).not.toHaveClass("section-spacing-top");
+    expect(container.querySelector("#work")).not.toHaveClass(
+      "section-spacing-top",
+    );
   });
 });

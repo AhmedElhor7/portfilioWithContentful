@@ -15,14 +15,15 @@ describe("Toolkit", () => {
   });
 
   it("shows the section index, label and heading", () => {
-    const { container } = render(<Toolkit technologies={technologies} index="03" />);
+    const { container } = render(
+      <Toolkit technologies={technologies} index="03" />,
+    );
 
     expect(screen.getByText("03")).toBeInTheDocument();
     expect(screen.getByText("Toolkit")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "What I reach for" })).toHaveAttribute(
-      "id",
-      "toolkit-title",
-    );
+    expect(
+      screen.getByRole("heading", { level: 2, name: "What I reach for" }),
+    ).toHaveAttribute("id", "toolkit-title");
     expect(container.querySelector("#toolkit")).toHaveAttribute(
       "aria-labelledby",
       "toolkit-title",

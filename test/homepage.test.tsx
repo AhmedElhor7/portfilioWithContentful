@@ -16,6 +16,16 @@ import {
   siteSettings,
 } from "@/test/fixtures";
 
+// Next.js bundles a React canary that exports ViewTransition; plain React does not.
+vi.mock("react", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("react")>();
+
+  return {
+    ...actual,
+    ViewTransition: ({ children }: { children?: React.ReactNode }) => children,
+  };
+});
+
 vi.mock("@/lib/contentful/portfolio", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/contentful/portfolio")>();
 

@@ -9,3 +9,6 @@ export const HERO_PROFILE_IMAGE = {
   quality: 74,
   sizes: "(min-width: 1024px) 25rem, min(28rem, 100vw)",
 } as const;
+
+/** Trailing headline words that get the neon gradient fill. */
+export const HERO_HIGHLIGHT_WORDS = 2;

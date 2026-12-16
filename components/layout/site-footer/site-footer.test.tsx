@@ -15,7 +15,10 @@ describe("SiteFooter", () => {
       />,
     );
 
-    expect(screen.getByText("Start a conversation")).toHaveAttribute("href", "/#contact");
+    expect(screen.getByText("Start a conversation")).toHaveAttribute(
+      "href",
+      "/#contact",
+    );
     expect(
       screen.getByText(`© ${new Date().getFullYear()} ${siteName}`),
     ).toBeInTheDocument();
@@ -34,22 +37,21 @@ describe("SiteFooter", () => {
 
     const socials = screen.getByRole("list");
 
-    expect(within(socials).getByRole("link", { name: /GitHub/ })).toHaveAttribute(
-      "href",
-      "https://github.com/example",
-    );
-    expect(within(socials).getByRole("link", { name: /LinkedIn/ })).toHaveAttribute(
-      "href",
-      "https://www.linkedin.com/in/example",
-    );
-    expect(within(socials).getByRole("link", { name: "Email" })).toHaveAttribute(
-      "href",
-      "mailto:hello@example.com",
-    );
+    expect(
+      within(socials).getByRole("link", { name: /GitHub/ }),
+    ).toHaveAttribute("href", "https://github.com/example");
+    expect(
+      within(socials).getByRole("link", { name: /LinkedIn/ }),
+    ).toHaveAttribute("href", "https://www.linkedin.com/in/example");
+    expect(
+      within(socials).getByRole("link", { name: "Email" }),
+    ).toHaveAttribute("href", "mailto:hello@example.com");
   });
 
   it("opens external profiles in a new tab without a referrer", () => {
-    render(<SiteFooter siteName={siteName} gitHubUrl="https://github.com/example" />);
+    render(
+      <SiteFooter siteName={siteName} gitHubUrl="https://github.com/example" />,
+    );
 
     const github = screen.getByRole("link", { name: /GitHub/ });
 

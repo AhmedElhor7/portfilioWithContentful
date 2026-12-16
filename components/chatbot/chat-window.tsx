@@ -100,10 +100,10 @@ export function ChatWindow({
         ownerName ? formatMessage(labels.dialogWithOwner, { owner: ownerName }) : labels.dialog
       }
       className="chatbot-panel"
-      initial={reducedMotion ? false : { opacity: 0, y: 18, scale: 0.98 }}
+      initial={reducedMotion ? false : { opacity: 0, y: 24, scale: 0.9 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={reducedMotion ? undefined : { opacity: 0, y: 12, scale: 0.98 }}
-      transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+      exit={reducedMotion ? undefined : { opacity: 0, y: 16, scale: 0.94 }}
+      transition={{ type: "spring", stiffness: 340, damping: 28, mass: 0.8 }}
     >
       <ChatHeader
         ownerName={ownerName}

@@ -1,42 +1,69 @@
 ---
 name: design
-description: Use when designing or changing the visual language of this portfolio — colors, typography, spacing, surfaces, layout, or motion. Keeps new sections and components consistent with the warm editorial system.
+description: Use when designing or changing the visual language of this portfolio — colors, typography, spacing, surfaces, layout, or motion. Keeps new sections and components consistent with the dark-first cyber/neon system.
 ---
 
 # Design
 
 ## Direction
 
-This portfolio is warm, editorial, and restrained. It should feel like printed
-paper rather than a generic SaaS dashboard.
+This portfolio is dark-first, futuristic, and snappy: a deep-space canvas lit by
+electric cyan and violet, frosted glass surfaces, and motion that responds to
+the visitor. It should feel precise and premium, never noisy.
 
-- Paper, ink, and a single terracotta accent. No extra brand hues.
-- Large serif display type paired with a quiet sans-serif body.
-- Generous whitespace, thin rules, small mono labels, and few borders.
-- Motion is slow and deliberate: reveal, settle, never bounce or flash.
-- Content leads. Decoration must never compete with the work.
+- Deep navy-black surfaces, one cyan accent (`accent`) and one violet partner
+  (`accent-2`). The light theme is a cool white variant of the same system.
+- Dark is the default theme; the toggle choice lasts for the visit.
+- Space Grotesk display type, Inter body, small JetBrains Mono labels.
+- Glow and gradient are accents, not fills: use them for focus, hover, and the
+  one thing that matters in a view.
+- Motion is quick (200-700 ms), eased with `--ease-out-expo` or a spring, and
+  always responds to input. It uses transform and opacity only.
+- Content leads. Effects must never hide, delay, or compete with the work.
 
 ## Tokens are the source of truth
 
 Design tokens live in `app/globals.css` under `@theme inline` and the `:root` /
 `.dark` blocks. Use the semantic Tailwind names, never raw colors:
 
-- Surfaces: `paper`, `paper-raised`, `background`, `card`, `popover`
+- Surfaces: `paper`, `paper-raised`, `background`, `card`, `popover`, plus the
+  `glass` utility for frosted panels
 - Text: `ink`, `ink-soft`, `foreground`, `muted-foreground`
-- Accent: `accent`, `accent-soft`, `accent-foreground`
+- Accent: `accent`, `accent-2`, `accent-soft`, `accent-foreground`, and the
+  `--gradient-neon` token (use `text-gradient` for gradient text)
 - Lines: `border`, `border-strong`, `input`, `ring`
-- Type: `font-sans` (Inter), `font-serif` (Fraunces), `font-mono` (JetBrains Mono)
+- Type: `font-sans` (Inter), `font-display` (Space Grotesk), `font-mono` (JetBrains Mono)
 - Scale: `text-hero`, `text-display`, `text-title`
 - Radius: `--radius-sm` through `--radius-2xl`
-- Shadows: `shadow-lift`, `shadow-lift-lg`
-- Motion: `--ease-out-expo`
+- Shadows: `shadow-lift`, `shadow-lift-lg`, `shadow-glow`, `shadow-glow-lg`
+- Motion: `--ease-out-expo`, `--ease-spring`
 
 If a value is missing, add a token rather than a one-off hex or arbitrary value.
 Do not add `dark:` overrides for `ink` / `paper`: they already invert.
 
+## Motion and effects
+
+- Page backdrop, scroll progress bar, and custom cursor live in
+  `components/effects/` and are mounted once in `app/[lang]/layout.tsx`.
+- Reusable primitives live in `components/motion/`: `SectionReveal`,
+  `RevealItem` (staggered lists), `MaskReveal` (headline), `ScrambleText`
+  (decode headings), `Spotlight` (cursor glow, with the `.spotlight` helper),
+  `TiltCard`, `Magnetic`, and `Parallax`. Shared constants are in
+  `components/motion/defines.ts`.
+- Pointer effects (tilt, magnetic, cursor, spotlight) only run for
+  `useFinePointer()`; touch devices never see them.
+- Route changes use React `<ViewTransition>` in the page with the `page-enter` /
+  `page-exit` classes; the theme toggle reveals the new theme as a circle via
+  the View Transitions API.
+- Server-rendered content must stay readable without JavaScript: the real text
+  stays in the DOM, and animation only layers on top. The hero is the LCP, so
+  do not delay the headline or portrait.
+- Every effect needs a `prefers-reduced-motion` fallback that shows the final
+  state instantly, and must work in RTL (Arabic).
+
 ## Typography
 
-- Display and section headings: `font-serif`, tight tracking, balanced lines.
+- Display and section headings: `font-display`, tight tracking, balanced lines.
 - Body and supporting copy: `font-sans`, `text-pretty`, relaxed leading.
 - Eyebrows, metadata, buttons, and labels: `font-mono`, uppercase, tracked.
 - Keep body measure readable (roughly 60–75 characters).
@@ -64,7 +91,8 @@ Do not add `dark:` overrides for `ink` / `paper`: they already invert.
 
 - Does it use existing tokens and helpers?
 - Does it work in light and dark mode without custom overrides?
-- Is the accent used sparingly and intentionally?
+- Is the glow/gradient used sparingly and intentionally?
+- Does every animation have a reduced-motion fallback and avoid layout shift?
 - Do headings, body, and labels follow the type roles?
 - Does it still read well at narrow widths and with long CMS text?
 - Is there any decoration that does not help the content?

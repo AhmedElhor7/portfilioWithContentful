@@ -1,13 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import {
-  Fraunces,
   IBM_Plex_Sans_Arabic,
   Inter,
   JetBrains_Mono,
+  Space_Grotesk,
 } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { Chatbot } from "@/components/chatbot/chatbot";
+import { AuroraBackground } from "@/components/effects/aurora-background";
+import { CustomCursor } from "@/components/effects/custom-cursor";
+import { ScrollProgress } from "@/components/effects/scroll-progress";
 import { I18nProvider } from "@/components/i18n/i18n-provider";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { SiteHeader } from "@/components/layout/site-header/site-header";
@@ -36,11 +39,10 @@ const inter = Inter({
   display: "swap",
 });
 
-const fraunces = Fraunces({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  variable: "--font-fraunces",
+  variable: "--font-space-grotesk",
   display: "swap",
-  axes: ["SOFT", "WONK", "opsz"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -164,8 +166,8 @@ export async function generateMetadata({
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf7f2" },
-    { media: "(prefers-color-scheme: dark)", color: "#201d19" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f8fc" },
+    { media: "(prefers-color-scheme: dark)", color: "#070b16" },
   ],
 };
 
@@ -191,7 +193,7 @@ export default async function RootLayout({
       lang={locale}
       dir={LOCALE_SETTINGS[locale].dir}
       suppressHydrationWarning
-      className={`${inter.variable} ${fraunces.variable} ${jetbrainsMono.variable} ${ibmPlexSansArabic.variable} font-sans`}
+      className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${ibmPlexSansArabic.variable} dark font-sans`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
@@ -205,6 +207,9 @@ export default async function RootLayout({
             >
               {dictionary.layout.skipToContent}
             </a>
+            <AuroraBackground />
+            <ScrollProgress />
+            <CustomCursor />
             <SiteHeader siteName={siteName} hasWork={hasWork} />
             <main id="main" className="flex-1 overflow-x-clip">
               {children}

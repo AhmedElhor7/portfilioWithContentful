@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { ViewTransition } from "react";
 import { About } from "@/components/portfolio/about/about";
 import { Contact } from "@/components/portfolio/contact/contact";
 import { Hero } from "@/components/portfolio/hero/hero";
@@ -74,7 +75,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   }
 
   return (
-    <>
+    <ViewTransition enter="page-enter" exit="page-exit" default="none">
       <Hero content={heroContent} settings={settings} locale={locale} />
 
       <Separator />
@@ -112,6 +113,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         index={getSectionIndex(sections, "contact")}
         locale={locale}
       />
-    </>
+    </ViewTransition>
   );
 }

@@ -5,4 +5,3 @@ export const ABOUT_SECTION_ID = "about";
 
 /** Second section in the page order, so it enters from the right. */
 export const ABOUT_REVEAL_DIRECTION: RevealDirection = "right";
-

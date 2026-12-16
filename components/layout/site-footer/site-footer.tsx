@@ -31,25 +31,31 @@ export function SiteFooter({
       ? { label: copy.social.linkedIn, href: linkedInUrl, external: true }
       : null,
     contactEmail
-      ? { label: copy.social.email, href: `mailto:${contactEmail}`, external: false }
+      ? {
+          label: copy.social.email,
+          href: `mailto:${contactEmail}`,
+          external: false,
+        }
       : null,
   ];
 
-  const socials = candidates.filter((social): social is FooterSocial => social !== null);
+  const socials = candidates.filter(
+    (social): social is FooterSocial => social !== null,
+  );
 
   return (
-    <footer className="mt-auto border-t">
+    <footer className="glass border-border relative mt-auto border-t before:pointer-events-none before:absolute before:inset-x-0 before:-top-px before:h-px before:bg-[image:var(--gradient-neon)] before:opacity-60">
       <div className="shell py-14">
         <div className="grid gap-10 sm:grid-cols-[1.5fr_1fr]">
           <div>
-            <p className="font-serif max-w-sm text-[1.75rem] leading-[1.15] tracking-[-0.025em] text-balance">
+            <p className="font-display max-w-sm text-[1.75rem] leading-[1.15] tracking-[-0.025em] text-balance">
               {copy.statementLead}{" "}
-              <span className="wonky text-accent italic">{copy.statementEmphasis}</span>
+              <span className="text-gradient">{copy.statementEmphasis}</span>
               {copy.statementTrailing}
             </p>
             <Link
               href={localizeHref(FOOTER_CONTACT_HREF, locale)}
-              className="link-underline text-ink mt-5 inline-flex items-center gap-1.5 font-mono text-[0.75rem] tracking-[0.12em] uppercase"
+              className="link-underline text-ink hover:text-accent mt-5 inline-flex items-center gap-1.5 font-mono text-[0.75rem] tracking-[0.12em] uppercase"
             >
               {copy.cta}
               <ArrowUpRight aria-hidden className="size-3.5 rtl:-scale-x-100" />
@@ -66,11 +72,14 @@ export function SiteFooter({
                       href={social.href}
                       target={social.external ? "_blank" : undefined}
                       rel={social.external ? "noreferrer noopener" : undefined}
-                      className="link-underline text-ink-soft hover:text-ink font-mono text-[0.8125rem] tracking-[0.06em]"
+                      className="link-underline text-ink-soft hover:text-accent font-mono text-[0.8125rem] tracking-[0.06em] transition-colors"
                     >
                       {social.label}
                       {social.external ? (
-                        <span className="sr-only"> {dictionary.layout.opensInNewTab}</span>
+                        <span className="sr-only">
+                          {" "}
+                          {dictionary.layout.opensInNewTab}
+                        </span>
                       ) : null}
                     </a>
                   </li>

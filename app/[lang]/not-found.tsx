@@ -22,7 +22,8 @@ export default function NotFound() {
         {copy.label}
       </p>
       <h1 className="text-display text-ink mt-6 max-w-[16ch]">
-        {copy.titleLead} <span className="wonky text-accent italic">{copy.titleEmphasis}</span>
+        {copy.titleLead}{" "}
+        <span className="text-gradient">{copy.titleEmphasis}</span>
         {copy.titleTrailing}
       </h1>
       <p className="section-lede mt-6 max-w-md">{copy.description}</p>
@@ -30,7 +31,11 @@ export default function NotFound() {
         <ButtonLink href={localizeHref("/", locale)} size="lg">
           {copy.back}
         </ButtonLink>
-        <ButtonLink href={localizeHref("/#contact", locale)} size="lg" variant="outline">
+        <ButtonLink
+          href={localizeHref("/#contact", locale)}
+          size="lg"
+          variant="outline"
+        >
           {copy.contact}
         </ButtonLink>
       </div>

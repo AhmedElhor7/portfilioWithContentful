@@ -25,8 +25,14 @@ describe("Contact", () => {
     const { container } = render(<Contact {...baseProps} />);
 
     expect(container.querySelector("#contact")).not.toBeNull();
-    expect(container.querySelector("#contact")).toHaveAttribute("aria-labelledby", "contact-title");
-    expect(screen.getByRole("heading", { level: 2 })).toHaveAttribute("id", "contact-title");
+    expect(container.querySelector("#contact")).toHaveAttribute(
+      "aria-labelledby",
+      "contact-title",
+    );
+    expect(screen.getByRole("heading", { level: 2 })).toHaveAttribute(
+      "id",
+      "contact-title",
+    );
     expect(screen.getByText("04")).toBeInTheDocument();
     expect(screen.getByText("Contact")).toBeInTheDocument();
   });
@@ -34,10 +40,9 @@ describe("Contact", () => {
   it("links to the email address and the GitHub profile", () => {
     render(<Contact {...baseProps} />);
 
-    expect(screen.getByRole("link", { name: "Email hello@example.com" })).toHaveAttribute(
-      "href",
-      "mailto:hello@example.com",
-    );
+    expect(
+      screen.getByRole("link", { name: "Email hello@example.com" }),
+    ).toHaveAttribute("href", "mailto:hello@example.com");
 
     const github = screen.getByRole("link", { name: /GitHub profile/ });
 

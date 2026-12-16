@@ -31,13 +31,21 @@ describe("SectionHeading", () => {
   });
 
   it("defaults to the between alignment and accepts the left variant", () => {
-    const { container, rerender } = render(<SectionHeading index="01" label="About" />);
+    const { container, rerender } = render(
+      <SectionHeading index="01" label="About" />,
+    );
 
-    expect(container.querySelector(".section-heading")).toHaveAttribute("data-align", "between");
+    expect(container.querySelector(".section-heading")).toHaveAttribute(
+      "data-align",
+      "between",
+    );
 
     rerender(<SectionHeading index="01" label="About" align="left" />);
 
-    expect(container.querySelector(".section-heading")).toHaveAttribute("data-align", "left");
+    expect(container.querySelector(".section-heading")).toHaveAttribute(
+      "data-align",
+      "left",
+    );
   });
 
   it("renders trailing content for the toolkit list", () => {

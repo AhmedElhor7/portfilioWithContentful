@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { RevealItem } from "@/components/motion/reveal-item";
 import { SectionReveal } from "@/components/motion/section-reveal/section-reveal";
 import { SectionHeading } from "@/components/portfolio/section-heading/section-heading";
 import { DEFAULT_LOCALE } from "@/lib/i18n/config";
@@ -42,10 +43,10 @@ export function Projects({
       />
 
       <ul className="projects-grid">
-        {projects.map((project) => (
-          <li key={project.id}>
+        {projects.map((project, index) => (
+          <RevealItem as="li" key={project.id} index={index}>
             <ProjectCard project={project} locale={locale} />
-          </li>
+          </RevealItem>
         ))}
       </ul>
     </SectionReveal>

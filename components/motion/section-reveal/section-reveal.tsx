@@ -44,7 +44,11 @@ export function SectionReveal({
       className={cn(className)}
       initial={{ opacity: 0, x: offset.x, y: offset.y }}
       whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once: true, amount: SECTION_REVEAL_DEFAULTS.threshold, margin: SECTION_REVEAL_DEFAULTS.rootMargin }}
+      viewport={{
+        once: true,
+        amount: SECTION_REVEAL_DEFAULTS.threshold,
+        margin: SECTION_REVEAL_DEFAULTS.rootMargin,
+      }}
       transition={{
         duration: SECTION_REVEAL_DEFAULTS.duration,
         ease: SECTION_REVEAL_DEFAULTS.ease,
