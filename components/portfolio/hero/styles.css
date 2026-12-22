@@ -15,11 +15,15 @@
   }
 
   .hero-title {
-    @apply text-hero text-ink mt-8 max-w-[18ch];
+    @apply text-ink max-w-[18ch] text-[clamp(2rem,4vw,4rem)] leading-[0.98] tracking-[-0.038em];
+  }
+
+  .hero-heading-grid {
+    @apply mt-8 grid gap-10 lg:grid-cols-[1.6fr_1fr] lg:items-start;
   }
 
   .hero-grid {
-    @apply mt-12 grid gap-10 lg:grid-cols-[1.6fr_1fr] lg:items-end;
+    @apply mt-12 grid gap-10 lg:grid-cols-[1.6fr_1fr] lg:items-start;
   }
 
   .hero-intro {

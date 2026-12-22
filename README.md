@@ -116,12 +116,15 @@ The site is available in English (default, left-to-right) and Arabic
 
 ### Translating Contentful content
 
-Portfolio content is fetched with the Contentful locale `ar` on Arabic
-pages. Until the space has that locale, the Arabic pages fall back to the
-English entries, so they show Arabic interface text around English content.
+Portfolio content is fetched with `en-US` on English pages and `ar-EG` on
+Arabic pages. Contentful's configured fallback locale is `en-US`, so fields
+without an Arabic translation fall back to their English value while translated
+fields remain Arabic. If the configured Arabic locale is unavailable during
+deployment, the fetch layer also retries the space default locale so the page
+does not become empty.
 To translate the content:
 
-1. In Contentful, **Settings → Locales → Add locale**: Arabic, code `ar`,
+1. In Contentful, **Settings → Locales → Add locale**: Arabic, code `ar-EG`,
    fallback `English (United States)`.
 2. In each content type, mark the user-facing text fields as **localized**
    (for example the hero headline, introduction and button labels, the About

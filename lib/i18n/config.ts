@@ -16,11 +16,8 @@ interface LocaleSettings {
   openGraphLocale: string;
   /** BCP 47 tag used for speech recognition. */
   speechLang: string;
-  /**
-   * Contentful locale code. `null` means the space default locale, which keeps
-   * the existing English requests unchanged.
-   */
-  contentfulLocale: string | null;
+  /** Contentful locale code used for localized Delivery API requests. */
+  contentfulLocale: string;
 }
 
 export const LOCALE_SETTINGS: Record<Locale, LocaleSettings> = {
@@ -29,14 +26,14 @@ export const LOCALE_SETTINGS: Record<Locale, LocaleSettings> = {
     dir: "ltr",
     openGraphLocale: "en_US",
     speechLang: "en-US",
-    contentfulLocale: null,
+    contentfulLocale: "en-US",
   },
   ar: {
     nativeName: "العربية",
     dir: "rtl",
     openGraphLocale: "ar_AR",
     speechLang: "ar-EG",
-    contentfulLocale: "ar",
+    contentfulLocale: "ar-EG",
   },
 };
 

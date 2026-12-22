@@ -112,18 +112,37 @@ export function Hero({
         </p>
       ) : null}
 
-      <h1
-        id={`${HERO_SECTION_ID}-title`}
-        className="hero-title"
-        aria-label={content.headline}
-      >
-        <span aria-hidden>
-          <MaskReveal
-            text={content.headline}
-            highlightLast={HERO_HIGHLIGHT_WORDS}
-          />
-        </span>
-      </h1>
+      <div className="hero-heading-grid">
+        <h1
+          id={`${HERO_SECTION_ID}-title`}
+          className="hero-title"
+          aria-label={content.headline}
+        >
+          <span aria-hidden>
+            <MaskReveal
+              text={content.headline}
+              highlightLast={HERO_HIGHLIGHT_WORDS}
+            />
+          </span>
+        </h1>
+
+        <div>
+          {settings?.profileImage ? (
+            <TiltCard className="hero-portrait-frame">
+              <ContentfulImage
+                src={settings.profileImage.url}
+                alt={settings.profileImage.alt || siteName}
+                width={settings.profileImage.width}
+                height={settings.profileImage.height}
+                renderedWidth={HERO_PROFILE_IMAGE.renderedWidth}
+                quality={HERO_PROFILE_IMAGE.quality}
+                sizes={HERO_PROFILE_IMAGE.sizes}
+                className="hero-portrait"
+              />
+            </TiltCard>
+          ) : null}
+        </div>
+      </div>
 
       <div className="hero-grid">
         <div>
@@ -149,33 +168,16 @@ export function Hero({
           </div>
         </div>
 
-        <div>
-          {settings?.profileImage ? (
-            <TiltCard className="hero-portrait-frame">
-              <ContentfulImage
-                src={settings.profileImage.url}
-                alt={settings.profileImage.alt || siteName}
-                width={settings.profileImage.width}
-                height={settings.profileImage.height}
-                renderedWidth={HERO_PROFILE_IMAGE.renderedWidth}
-                quality={HERO_PROFILE_IMAGE.quality}
-                sizes={HERO_PROFILE_IMAGE.sizes}
-                className="hero-portrait"
-              />
-            </TiltCard>
-          ) : null}
-
-          {facts.length > 0 ? (
-            <dl className="hero-facts">
-              {facts.map((fact) => (
-                <div key={fact.label} className="hero-fact">
-                  <dt className="hero-fact-label">{fact.label}</dt>
-                  <dd className="hero-fact-value">{fact.value}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : null}
-        </div>
+        {facts.length > 0 ? (
+          <dl className="hero-facts">
+            {facts.map((fact) => (
+              <div key={fact.label} className="hero-fact">
+                <dt className="hero-fact-label">{fact.label}</dt>
+                <dd className="hero-fact-value">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
       </div>
     </section>
   );
