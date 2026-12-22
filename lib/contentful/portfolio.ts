@@ -123,6 +123,23 @@ export const getSiteSettings = cache(async (locale: Locale = DEFAULT_LOCALE): Pr
     }
 
     const fields = readFields(entry);
+    const profileImage = normalizeImage(fields.profileImage);
+    let resolvedProfileImage = profileImage;
+
+    if (!profileImage && locale !== DEFAULT_LOCALE) {
+      try {
+        const defaultEntry = await client.getEntry<SiteSettingsSkeleton>(entry.sys.id, {
+          include: 2,
+          locale: LOCALE_SETTINGS[DEFAULT_LOCALE].contentfulLocale,
+        });
+        resolvedProfileImage = normalizeImage(readFields(defaultEntry).profileImage);
+      } catch (error) {
+        console.error(
+          "[contentful] getSiteSettings: default profile image fallback failed:",
+          (error as Error)?.message,
+        );
+      }
+    }
 
     return {
       id: entry.sys.id,
@@ -136,7 +153,7 @@ export const getSiteSettings = cache(async (locale: Locale = DEFAULT_LOCALE): Pr
       linkedInUrl: asExternalUrl(fields.linkedInUrl),
       availabilityMessage: readText(fields.availabilityMessage),
       isAvailable: readBoolean(fields.isAvailable),
-      profileImage: normalizeImage(fields.profileImage),
+      profileImage: resolvedProfileImage,
       ogImage: normalizeImage(fields.ogImage),
     };
   } catch (error) {

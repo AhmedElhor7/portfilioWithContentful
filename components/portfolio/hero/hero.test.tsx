@@ -78,11 +78,19 @@ describe("Hero", () => {
   });
 
   it("renders the portrait with its alternative text", () => {
-    render(<Hero content={heroContent} settings={siteSettings} />);
+    const { container } = render(
+      <Hero content={heroContent} settings={siteSettings} />,
+    );
 
     expect(
       screen.getByRole("img", { name: "Portrait of the developer" }),
     ).toBeInTheDocument();
+    expect(container.querySelector(".hero-heading-grid")).toContainElement(
+      screen.getByRole("img", { name: "Portrait of the developer" }),
+    );
+    expect(container.querySelector(".hero-grid")).toContainElement(
+      screen.getByText("Role"),
+    );
   });
 
   it("lists role, location and availability from the settings entry", () => {

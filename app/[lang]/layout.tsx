@@ -15,7 +15,6 @@ import { I18nProvider } from "@/components/i18n/i18n-provider";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { SiteHeader } from "@/components/layout/site-header/site-header";
 import { SiteFooter } from "@/components/layout/site-footer/site-footer";
-import { themeScript } from "@/components/layout/theme-script";
 import {
   getProjects,
   getSiteSettings,
@@ -192,12 +191,10 @@ export default async function RootLayout({
     <html
       lang={locale}
       dir={LOCALE_SETTINGS[locale].dir}
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${ibmPlexSansArabic.variable} dark font-sans`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
       <body className="grain flex min-h-dvh flex-col" suppressHydrationWarning>
         <I18nProvider locale={locale} dictionary={dictionary}>
           <MotionProvider>

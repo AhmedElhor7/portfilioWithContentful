@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useI18n } from "@/components/i18n/i18n-provider";
 import {
   formatMessage,
@@ -16,39 +16,41 @@ import type { LanguageSwitcherProps } from "./types";
 /**
  * @description Links to the same page in the other language. The visible text
  * is the target language's own name, marked with its `lang` so screen readers
- * pronounce it correctly, and the current in-page anchor is kept when
- * switching.
+ * pronounce it correctly. Language changes intentionally remove the current
+ * in-page anchor so the translated page opens at the top.
  * @param props Optional extra classes.
  * @returns The language switch link.
  */
 export function LanguageSwitcher({ className }: LanguageSwitcherProps) {
   const { locale, dictionary } = useI18n();
   const pathname = usePathname() ?? "/";
-  const router = useRouter();
   const target = LANGUAGE_SWITCHER_TARGETS[locale];
   const targetSettings = LOCALE_SETTINGS[target];
   const href = localizeHref(pathname, target);
 
-  const keepHash = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    const { hash } = window.location;
+  React.useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [locale]);
+
+  const scrollToTop = (event: React.MouseEvent<HTMLAnchorElement>) => {
     if (
-      !hash ||
       event.metaKey ||
       event.ctrlKey ||
       event.shiftKey ||
-      event.altKey
-    )
+      event.altKey ||
+      event.button !== 0
+    ) {
       return;
+    }
 
-    event.preventDefault();
-    router.push(`${href}${hash}`);
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   };
 
   return (
     <Link
       href={href}
       hrefLang={target}
-      onClick={keepHash}
+      onClick={scrollToTop}
       aria-label={formatMessage(dictionary.languageSwitcher.switchTo, {
         language: targetSettings.nativeName,
       })}

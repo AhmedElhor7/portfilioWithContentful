@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { formatMessage, localeFromAcceptLanguage, localizeHref, stripLocale } from "./config";
+import {
+  formatMessage,
+  localeFromAcceptLanguage,
+  LOCALE_SETTINGS,
+  localizeHref,
+  stripLocale,
+} from "./config";
 
 describe("i18n config", () => {
   it("keeps English unprefixed and prefixes Arabic, preserving the hash", () => {
@@ -25,6 +31,11 @@ describe("i18n config", () => {
     expect(localeFromAcceptLanguage("ar-EG,ar;q=0.9")).toBe("ar");
     expect(localeFromAcceptLanguage("fr-FR")).toBe("en");
     expect(localeFromAcceptLanguage(null)).toBe("en");
+  });
+
+  it("maps interface locales to the configured Contentful locales", () => {
+    expect(LOCALE_SETTINGS.en.contentfulLocale).toBe("en-US");
+    expect(LOCALE_SETTINGS.ar.contentfulLocale).toBe("ar-EG");
   });
 
   it("fills placeholders", () => {

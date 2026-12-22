@@ -41,8 +41,8 @@ export function subscribeToTheme(onChange: () => void): () => void {
 
 /**
  * @description Applies the manual choice, or the default theme when there is
- * none. Needed after a language switch, which re-renders `<html>` and drops the
- * `dark` class set by the inline theme script.
+ * none. Needed after a language switch, which re-renders the locale layout and
+ * can reset the `<html>` theme class.
  */
 export function syncTheme() {
   applyTheme(storedTheme() ?? DEFAULT_THEME);
